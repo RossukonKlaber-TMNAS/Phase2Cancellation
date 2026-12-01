@@ -4,7 +4,7 @@ Architecture (per HS team guidance):
 
     1. **Core subflow** (`dropdown_core.json`): standard IDP pipeline
        (classification -> identification -> transcription) followed by our
-       custom supervision task that captures cancellation intents. Roles default # TODO updated endorsement to cancellation
+       custom supervision task that captures cancellation intents. Roles default
        to ['supporting', 'idp_core'] so it can be assigned as the IDP Core
        implementation inside the wrapper.
 
@@ -45,187 +45,8 @@ from flows_sdk.implementations.idp_v44 import idp_blocks as v44_blocks
 # Stable UUIDs so rebuilds don't churn the file (and so HS treats re-imports
 # as new versions of the same flow rather than creating new flows).
 
-CORE_FLOW_UUID = UUID("b87e2988-f94c-4642-b298-16fed14109d5") # TODO Updated from the old UUID 6113ffb0-31c5-431c-93ec-a5bb233a3672
-WRAPPER_FLOW_UUID = UUID("2271e1ef-82d9-4bb6-8b60-8e7f9cf3bb4c") # TODO Updated from the old 2271e1ef-82d9-4bb6-8b60-8e7f9cf3bb4b
-
-
-# --------------------------------------------------------------------------- #
-# Shared constants
-# --------------------------------------------------------------------------- #
-
-# Canonical intent values. These strings are used VERBATIM as the decision
-# `const` (the value persisted by Supervision and exported to Salesforce as
-# `transcription_normalized`). They intentionally retain underscores and exact
-# casing -- do NOT slugify/lowercase them, otherwise the underscores get
-# stripped from the value that reaches Salesforce.
-# Ordered mapping from const (persisted API-name sent to Salesforce) to the
-# exact UI label the client provided. Keep this in the client-specified
-# alphabetical order so the Supervision dropdown matches the source of truth.
-# When adding a new intent, add ONE entry here; ALLOWED_INTENTS and
-# INTENT_SCHEMA_ONEOF are derived from this dict so the two never drift.
-# TODO Confirm the intent lists for allow lists
-INTENT_LABELS: "dict[str, str]" = {
-    "Account_Contact_Update": "Account Contact Update",
-    "Add_Additional_Insured_Auto": "Add Additional Insured - Auto",
-    "Add_Additional_Insured_Property": "Add Additional Insured - Property",
-    "Add_Additional_Property_Coverage_Forms": "Add Additional Property Coverage Forms",
-    "Add_Amend_Delete_Additional_Insured_DO": "Add/Amend/Delete  Additional Insured- D&O",
-    "Add_Amend_Delete_Additional_Insured_EPLI": "Add/Amend/Delete  Additional Insured- EPLI",
-    "Add_Amend_Delete_Additional_Insured_GL": "Add/Amend/Delete  Additional Insured- GL",
-    "Add_Amend_Delete_Additional_Insured_Ot": "Add/Amend/Delete Additional Insured - Other",
-    "Add_Amend_Delete_Additional_Insured_PL": "Add/Amend/Delete  Additional Insured- PL",
-    "Add_Amend_Delete_Driver": "Add/Amend/Delete Driver Request",
-    "Add_Amend_Delete_Med": "Add/Amend/Delete Med Mal Coverage",
-    "Add_Amend_Delete_PL_Coverage": "Add/Amend/Delete PL Coverage/Limits",
-    "Add_Amend_Delete_Special_Events": "Add/Amend/Delete Special Events",
-    "Add_Amend_Delete_Underlying_Coverages": "Add/Amend/Delete Underlying Coverages",
-    "Add_Auto": "Add Auto",
-    "Add_Auto_First_Time": "Add Auto - First Time",
-    "Add_Crime_First_Time": "Add Crime - First Time",
-    "Add_Cyber_Coverage_Limits": "Add Cyber Coverage/Limits",
-    "Add_Delete_Less_Than_10_Autos": "Add/Delete Less Than 10 Autos",
-    "Add_Delete_Location_s": "Add/Delete Location(s)",
-    "Add_Delete_More_Than_10_Autos": "Add/Delete More Than 10 Autos",
-    "Add_GL_Only_Location": "Add GL - Only Location",
-    "Add_Inland_Marine_First_Time": "Add Inland Marine - First Time",
-    "Add_Location": "Add Location",
-    "Add_Loss_Payee": "Add Loss Payee - Auto",
-    "Add_Named_Insured": "Add Named Insured",
-    "Add_DO_EPLI_Coverage_Limits": "Add D&O/EPLI Coverage/Limits",
-    "Add_PL_Coverage_Limits": "Add PL Coverage/Limits",
-    "Add_Professional_Liability_First_Time": "Add Professional Liability - First Time",
-    "Agency_Contact_Update": "Agency Contact Update",
-    "Amend_Auto": "Amend Auto",
-    "Amend_Cyber_Coverage_Limits": "Amend Cyber Coverage/Limits",
-    "Amend_Delete_Crime_Coverage": "Amend/Delete Crime Coverage",
-    "Amend_GL": "Amend GL (Class Codes/Limits/Exposures)",
-    "Amend_Mailing_Address": "Amend Mailing Address",
-    "Amend_Named_Insured": "Amend Named Insured",
-    "Amend_DO_EPLI_Coverage_Limits": "Amend D&O/EPLI Coverage/Limits",
-    "Amend_PL_Coverage_Limits": "Amend PL Coverage/Limits",
-    "Amend_Remove_Items_Coverage": "Amend/Remove Items or Coverage on Inland Marine",
-    "Amend_Umbrella_Limits": "Amend Umbrella Limits",
-    "Automated_Emails": "Automated Emails",
-    "BME_Request": "BME Request",
-    "BOP_Request": "BOP Request",
-    "BOR_Request": "BOR Request",
-    "Backdate_Add_Delete_Auto": "Backdate Add Auto Greater Than 60 Days",
-    "Backdate_Delete_Auto_Greater_Than_60_Day": "Backdate Delete Auto Greater Than 60 Days/Total Loss",
-    "Billing_Address": "Billing Address",
-    "Billing_Changes_Issues": "Billing Changes/Issues",
-    "Bind_Orders": "Bind Orders",
-    "Bind_Orders_E_S": "Bind Orders - E&S",
-    "COI": "COI",
-    "Cancellation_Request": "Cancellation Request",
-    "Claim_Reports": "Claim Reports",
-    "Court_Commercial_Bonds": "Court and Commercial Bonds",
-    "Decrease_Property_Limit": "Decrease Property Limit",
-    "Delete_Auto": "Delete Auto",
-    "Delete_Cyber_Coverage_Limits": "Delete Cyber Coverage/Limits",
-    "Delete_DO_EPLI_Coverage_Limits": "Delete D&O/EPLI Coverage/Limits",
-    "Delete_Location": "Delete Location",
-    "Delete_Loss_Payee": "Delete Loss Payee - Auto",
-    "Delete_Named_Insured": "Delete Named Insured",
-    "Delete_PL_Coverage_Limits": "Delete PL Coverage/Limits",
-    "Delete_Terrorism_Coverage": "Delete Terrorism Coverage (TRIA)",
-    "Duplicate_Request": "Duplicate Request",
-    "EPAC_Request": "EPAC Request",
-    "ERP": "ERP",
-    "Endorsement_Issued_Incorrectly": "Endorsement Issued Incorrectly",
-    "Endorsement_Status_Request": "Endorsement Status Request",
-    "Exceptions_All_Other": "Exceptions - All Other",
-    "Flood_Request_FloodPro": "Flood Request - FloodPro",
-    "Flood_Request_WNCFirst": "Flood Request - WNCFirst",
-    "Increase_Property_Limit": "Increase Property Limit",
-    "Loss_Run_Request": "Loss Run Request",
-    "Multiple_Changes": "Multiple Changes",
-    "NY_Premium_Audit": "NY Premium Audit",
-    "New_Business": "New Business",
-    "New_Business_E_S": "New Business - E&S",
-    "PCAC_Request": "PCAC Request",
-    "PCAP_Request": "PCAP Request",
-    "PHBX_Request": "PHBX Request",
-    "PHCV_Request": "PHCV Request",
-    "PHGT_PHBT_Request": "PHGT/PHBT Request",
-    "PHPA_PHPC_Request": "PHPA/PHPC Request",
-    "PHPR_PHEX_Request": "PHPR/PHEX Request",
-    "PHSD_Cancel_Request": "PHSD Cancel Request",
-    "PHSD_General_Inquiries": "PHSD General Inquiries",
-    "PHSD_Loss_Run_Request": "PHSD Loss Run Request",
-    "Policy_Corrections_Other": "Policy Corrections - Other",
-    "Policy_Extension": "Policy Extension",
-    "Policy_Issued_Incorrectly": "Policy Issued Incorrectly",
-    "RS_Request": "RS Request",
-    "RapidSure_Request": "RapidSure F&W Request",
-    "Remove_Additional_Insured": "Remove Additional Insured - Auto",
-    "Renewal_Business": "Renewal Business",
-    "Renewal_Business_E_S": "Renewal Business - E&S",
-    "STEP_Request": "STEP Request",
-    "Surety_Contract": "Surety Contract",
-    "VB_Request": "VB Request",
-}
-
-# Derived list of const values (order preserved from INTENT_LABELS).
-ALLOWED_INTENTS = list(INTENT_LABELS.keys())
-
-# Number of intent slots rendered on the supervision screen. Kept at 2 to
-# match the current production reference export; bump only after coordinating
-# with the downstream Salesforce payload builder + build_salesforce_payload.py.
-# TODO update INTENT_SLOTS = 1?
-# INTENT_SLOTS = 2
-
-# Real HS Studio data-type UUIDs (one per logical field, reused across slots).
-# TODO If any, Update Custom Data Type if needed for Cancellation 
-
-# REAL_DATA_TYPES = {
-#     "intent":         "e19aa0b5-91e8-4f6d-a465-6cec1e8b8332",
-#     "policy_number":  "7fc603ff-6ac9-4db7-92a3-c7d23f70e41f",
-#     "effective_date": "ed9aa0b5-91e8-4f6d-a465-6cec1e8b8332",
-# }
-
-# DATA_IDENTIFIERS = {
-#     f"{base}_{i}": REAL_DATA_TYPES[base]
-#     for i in range(1, INTENT_SLOTS + 1)
-#     for base in REAL_DATA_TYPES
-# }
-
-CORE_FLOW_IDENTIFIER = "CANCELLATION_CUSTOM_CORE_V44"
-WRAPPER_FLOW_IDENTIFIER = "DROPDOWN_TRANSACTION_TYPE_WRAPPER"
-SAAS_PYTHON_BLOCK_VERSION = PythonBlock.SupportedPythonBlockPythonVersion.PYTHON_3_14
-SAAS_PYTHON_BLOCK_IDENTIFIER = "PYTHON_3_14_CODE"
-
-# The current production supervision template is minimal (intent dropdowns +
-# doc-level Transaction Type). Policy / effective-date pickers were removed
-# from the UI, so these lists are intentionally empty. The PythonBlock still
-# accepts them for backward-compatibility with the input contract.
-# POLICY_FIELD_NAMES: list = []
-# DATE_FIELD_NAMES: list = []
-
-
-# --------------------------------------------------------------------------- #
-# Custom Supervision template
-# --------------------------------------------------------------------------- #
-
-# def _intent_const(intent: str) -> str:
-#     """Convert a display intent ('Add/Delete Less Than 10 Autos') into a
-#     stable snake_case const ('add_delete_less_than_10_autos').
-
-#     Strategy: lowercase, replace any non-alphanumeric character with '_',
-#     collapse runs of '_', and strip leading / trailing '_'. Idempotent.
-#     """
-#     import re
-#     slug = re.sub(r"[^a-z0-9]+", "_", intent.lower())
-#     return slug.strip("_")
-
-
-# `const` keeps the exact underscore value (persisted by Supervision and
-# exported to Salesforce); `title` is the client-approved UI label shown
-# in the dropdown, sourced from INTENT_LABELS so the two never drift.
-# INTENT_SCHEMA_ONEOF = [
-#     {"const": "None", "title": "-- None --"},
-# ] + [
-#     {"const": i, "title": INTENT_LABELS[i]} for i in ALLOWED_INTENTS
-# ]
+CORE_FLOW_UUID = UUID("b87e2988-f94c-4642-b298-16fed14109d5")
+WRAPPER_FLOW_UUID = UUID("2271e1ef-82d9-4bb6-8b60-8e7f9cf3bb4c")
 
 # Transaction Type per-slot dropdown. `const` is the value persisted by
 # Supervision (and sent to Salesforce); `title` is the label shown to the
@@ -244,58 +65,10 @@ TRANSACTION_TYPE_SCHEMA_ONEOF = [
     {"const": "Combination", "title": "Combination(Cancellation and Endorsement)"},
 ]
 
-# Defensive check: surface duplicate consts (different display names that
-# slugify to the same const) at build time rather than silently dropping
-# options in the supervision dropdown.
-# _seen = set()
-# for _opt in INTENT_SCHEMA_ONEOF:
-#     if _opt["const"] in _seen:
-#         raise SystemExit(
-#             f"Duplicate intent const {_opt['const']!r} from display "
-#             f"name {_opt['title']!r}. Rename the display variant in "
-#             f"ALLOWED_INTENTS."
-#         )
-#     _seen.add(_opt["const"])
-
-# TODO Update value in dic of return IF data in DATA_IDENTIFIERS has changed
-
-# def _intent_slot_inputs(slot: int):
-#     """Static placeholder slot inputs. The dynamic template builder
-#     (PythonBlock) replaces effective_date / policy_number components per slot
-#     with decision dropdowns whose options are the actual extracted values
-#     from the submission. The intent decision is static (controlled list).
-#     """
-#     s = str(slot)
-#     return [
-#         # Decision component renders as a true click-to-open dropdown.
-#         # Per HS docs: "Decisions, or decision components, are drop-down menus
-#         # with options from a predetermined set of choices set in the JSON
-#         # configuration." schema.oneOf = single-select dropdown.
-#         {
-#             "name": f"intent_{s}",
-#             "type": "decision",
-#             "title": f"Intent {s}",
-#             "relation": {"type": "document"},
-#             "schema": {"oneOf": INTENT_SCHEMA_ONEOF},
-#         },
-#         # Editable transcription of the policy field (so keyer can correct).
-#         {
-#             "name": f"policy_number_{s}",
-#             "type": "transcription",
-#             "data_identifier": DATA_IDENTIFIERS[f"policy_number_{s}"],
-#             "title": f"Policy Number {s}",
-#             "description": "Policy that is being modified.",
-#         },
-#         # Editable transcription of the effective_date field.
-#         {
-#             "name": f"effective_date_{s}",
-#             "type": "transcription",
-#             "data_identifier": DATA_IDENTIFIERS[f"effective_date_{s}"],
-#             "title": f"Effective Date {s}",
-#             "description": "MM/DD/YYYY",
-#         },
-#     ]
-
+CORE_FLOW_IDENTIFIER = "DROPDOWN_INTENT_CORE"
+WRAPPER_FLOW_IDENTIFIER = "DROPDOWN_INTENT_WRAPPER"
+SAAS_PYTHON_BLOCK_VERSION = PythonBlock.SupportedPythonBlockPythonVersion.PYTHON_3_14
+SAAS_PYTHON_BLOCK_IDENTIFIER = "PYTHON_3_14_CODE"
 
 # --------------------------------------------------------------------------- #
 # Dynamic supervision template builder (runs as a PythonBlock at flow time)
@@ -303,16 +76,11 @@ TRANSACTION_TYPE_SCHEMA_ONEOF = [
 
 def _build_dynamic_template(
     submission,
-    
-    # intent_oneof,
-    # intent_slots,
-    # policy_field_names,
-    # date_field_names,
     hs_base_url=None,
     transaction_type_oneof=None,
     flat_cancellation_oneof=None,
 ):
-    """Build a minimal custom-supervision template: only the per-slot Intent
+    """Build a minimal custom-supervision template: only the per-slot transaction
     decision dropdowns. A banner row at the top renders a link back to the
     Hyperscience submission detail page so reviewers can open the source
     submission (and all attached documents) in a new tab.
@@ -347,16 +115,6 @@ def _build_dynamic_template(
     # wraps, so we put the full submission URL in the title. The dropdown
     # below is functionally a no-op (single option, pre-selected) but is
     # the only HS component type whose label reliably wraps long text.
-    # for i in range(1, intent_slots + 1):
-    #     s = str(i)
-    #     inputs.append({
-    #         "name": f"intent_{s}",
-    #         "type": "decision",
-    #         "title": f"Intent {s}",
-    #         "relation": {"type": "document"},
-    #         "schema": {"oneOf": intent_oneof},
-    #     })
-    #     groups.append({"title": "", "fields": [f"intent_{s}"]})
 
     # Transaction Type dropdown: required reviewer selection that drives the
     # 'Transaction Type' field on the downstream Salesforce payload.
@@ -400,8 +158,8 @@ def _build_dynamic_template(
     
 
     action = {
-        "name": "cancellation_transaction_type", # TODO udpate endorsement_intents to cancellation_instents?
-        "display": "Cancellation Transaction Type", # TODO update Cancellation Transaction Type to Cancellation Transaction Type?
+        "name": "cancellation_transaction_type", 
+        "display": "Cancellation Transaction Type",
         "input": inputs,
         "ui": {"groups": groups},
     }
@@ -419,97 +177,6 @@ def _build_dynamic_template(
             "action": [action],
         }
     ]
-
-
-# def _single_policy_decision():
-#     """Document-level checkboxes for policy scope.
-#     Multi-select (anyOf) renders each option as a checkbox."""
-#     return {
-#         "name": "single_policy_flag",
-#         "type": "decision",
-#         "title": "Do all intents apply to a single policy?",
-#         "relation": {"type": "document"},
-#         "schema": {
-#             "anyOf": [
-#                 {"const": "yes", "title": "Yes - single policy"},
-#                 {"const": "no", "title": "No - multiple policies"},
-#             ]
-#         },
-#     }
-
-# def _multiple_transaction_type_decision():
-#     """Optional document-level yes/no decision for whether there are
-#     multiple transaction types in the submission. This is a supported
-#     dropdown-style choice in HS v41 and should be treated as 'None' when
-#     unset or no to avoid sending a blank/false indicator downstream."""
-#     return {
-#         "name": "multiple_transaction_type",
-#         "type": "decision",
-#         "title": "Multiple Transaction Type",
-#         "relation": {"type": "document"},
-#         "schema": {
-#             "oneOf": [
-#                 {"const": "True", "title": "True"},
-#                 {"const": "False", "title": "False"},
-#             ]
-#         },
-#     }
-
-
-# def _supervision_template():
-#     inputs = [_single_policy_decision()]
-#     groups = [
-#         {
-#             "title": "Policy Scope",
-#             "fields": ["single_policy_flag", "multiple_transaction_type"],
-#         }
-#     ]
-#     for i in range(1, INTENT_SLOTS + 1):
-#         inputs.extend(_intent_slot_inputs(i))
-#         groups.append(
-#             {
-#                 "title": f"Intent #{i}",
-#                 "fields": [
-#                     f"intent_{i}",
-#                     f"policy_number_{i}",
-#                     f"effective_date_{i}",
-#                 ],
-#             }
-#         )
-
-#     inputs.append({
-#         "name": "transaction_type",
-#         "type": "decision",
-#         "title": "Transaction Type",
-#         "relation": {"type": "document"},
-#         "required": True,
-#         "schema": {"oneOf": TRANSACTION_TYPE_SCHEMA_ONEOF},
-#     })
-#     inputs.append(_multiple_transaction_type_decision())
-#     groups.append({
-#         "title": "",
-#         "fields": ["transaction_type", "multiple_transaction_type"],
-#     })
-
-#     return [
-#         {
-#             "name": "three_column_template",
-#             "version": "1.0",
-#             "thumbnail": {
-#                 "group_by_document": True,
-#                 "group_by_case": True,
-#             },
-#             "action": [
-#                 {
-#                     "name": "endorsement_intents", # TODO update endorsement_intents to cancellation_intents
-#                     "display": "Endorsement Intents", # TODO update Endorsement Intents to Cancellation Intents
-#                     "input": inputs,
-#                     "ui": {"groups": groups},
-#                 }
-#             ],
-#         }
-#     ]
-
 
 # --------------------------------------------------------------------------- #
 # Helpers
@@ -567,32 +234,31 @@ def build_core_flow() -> Flow:
         submission=manual_identification.output("submission"),
         api_params=bootstrap.output("api_params"),
     )
-
+    # TODO Should we create a condition to have a manual_transcription only for a date effece and policy number of LPR?
     manual_transcription = ib.ManualTranscriptionBlock(
         reference_name="manual_transcription",
         submission=machine_transcription.output("submission"),
         api_params=bootstrap.output("api_params"),
     )
     build_template = PythonBlock(
-            reference_name="build_supervision_template",
-            code=_build_dynamic_template,
-            python_version=SAAS_PYTHON_BLOCK_VERSION,
-            code_input={
-                "submission": manual_transcription.output("submission"),
-
-                # Identify policy / effective-date fields by their layout field
-                # *name* (case-insensitive, zero-width-space tolerant). Names are
-                # stable across HS environments; UUIDs are not. Add any layout
-                # variants your tenant uses here.
-                # "policy_field_names": POLICY_FIELD_NAMES,
-                # "date_field_names": DATE_FIELD_NAMES,
-                # Base URL of the HS tenant; used by the runtime template to
-                # render a copyable link back to the submission detail page.
-                "hs_base_url": "${workflow.input.hs_base_url}",
-                "transaction_type_oneof": TRANSACTION_TYPE_SCHEMA_ONEOF,
-                "flat_cancellation_oneof": FLAT_CANCELLATION_SCHEMA_ONEOF,
-            },
-        )
+        reference_name="build_supervision_template",
+        code=_build_dynamic_template,
+        python_version=SAAS_PYTHON_BLOCK_VERSION,
+        code_input={
+            "submission": manual_transcription.output("submission"),
+            # Identify policy / effective-date fields by their layout field
+            # *name* (case-insensitive, zero-width-space tolerant). Names are
+            # stable across HS environments; UUIDs are not. Add any layout
+            # variants your tenant uses here.
+            # "policy_field_names": POLICY_FIELD_NAMES,
+            # "date_field_names": DATE_FIELD_NAMES,
+            # Base URL of the HS tenant; used by the runtime template to
+            # render a copyable link back to the submission detail page.
+            "hs_base_url": "${workflow.input.hs_base_url}",
+            "transaction_type_oneof": TRANSACTION_TYPE_SCHEMA_ONEOF,
+            "flat_cancellation_oneof": FLAT_CANCELLATION_SCHEMA_ONEOF,
+        },
+    )
     
     transaction_supervision = ib.IdpCustomSupervisionBlock(
         reference_name="transaction_supervision",
@@ -639,43 +305,7 @@ def build_core_flow() -> Flow:
     #     "submission": transaction_supervision.output("submission"),
     #     "decisions": transaction_supervision.output("decisions"),
     # },
-    """
-    # Dynamic supervision-template builder: reads extracted dates/policies
-        # from the upstream submission and produces a supervision_template
-        # whose per-slot date / policy dropdowns list the actual extracted values.
-        build_template = PythonBlock(
-            reference_name="build_supervision_template",
-            code=_build_dynamic_template,
-            python_version=SAAS_PYTHON_BLOCK_VERSION,
-            code_input={
-                "submission": manual_transcription.output("submission"),
-                "intent_oneof": INTENT_SCHEMA_ONEOF,
-                "intent_slots": INTENT_SLOTS,
-                # Identify policy / effective-date fields by their layout field
-                # *name* (case-insensitive, zero-width-space tolerant). Names are
-                # stable across HS environments; UUIDs are not. Add any layout
-                # variants your tenant uses here.
-                "policy_field_names": POLICY_FIELD_NAMES,
-                "date_field_names": DATE_FIELD_NAMES,
-                # Base URL of the HS tenant; used by the runtime template to
-                # render a copyable link back to the submission detail page.
-                "hs_base_url": "${workflow.input.hs_base_url}",
-                "transaction_type_oneof": TRANSACTION_TYPE_SCHEMA_ONEOF,
-            },
-        )
-        intent_supervision = ib.IdpCustomSupervisionBlock(
-            reference_name="intent_supervision",
-            submission=manual_transcription.output("submission"),
-            task_purpose="capture_intents",
-            supervision_template=build_template.output(),
-        )
-        complete = ib.SubmissionCompleteBlock(
-            reference_name="complete",
-            submission=intent_supervision.output("submission"),
-        )
-      
-    """
-    
+
     # Default IDPCoreManifest roles are ['supporting', 'idp_core'] which is
     # exactly what we want for a subflow.
     return Flow(
@@ -685,7 +315,7 @@ def build_core_flow() -> Flow:
         description=(
             "IDP Core subflow: standard pipeline (classification -> "
             "identification -> transcription) + custom supervision that "
-            "captures cancellation transaction type per document." # TODO updated endorsement to cancellation
+            "captures cancellation transaction type per document."
         ),
         manifest=iv.IDPCoreManifest(flow_identifier=CORE_FLOW_IDENTIFIER),
         blocks=[
@@ -896,74 +526,6 @@ def _write(flow: Flow, filename: str, role_override: list | None = None,
     out_path.write_text(json.dumps(rendered, indent=2), encoding="utf-8")
     return out_path
 
-# def build_core_with_intent_catalog(core: dict) -> dict:
-#     """Generate a core object from its structure and the Python intent catalog.
-
-#     Flow structure and unrelated settings are retained from the supplied core
-#     export. The intent list is generated from INTENT_LABELS. The input mapping
-#     is never mutated.
-#     """
-#     candidate = copy.deepcopy(core)
-#     """
-#     if candidate.get("title") != "Endorsement Custom Core Flow_V41":
-#         raise ValueError("Input is not the expected Endorsement core flow.")
-#     """
-   
-#     if candidate.get("title") != "Cancellation Custom Core Flow_V44":
-#         raise ValueError("Input is not the expected Cancellation core flow.")
-
-#     builders = [
-#         block for block in candidate.get("blocks", [])
-#         if block.get("reference_name") == "build_supervision_template"
-#     ]
-#     print("builders : ",builders)
-#     if len(builders) != 1:
-#         raise ValueError(
-#             "Expected exactly one build_supervision_template block."
-#         )
-
-#     builder_data = builders[0].get("input", {}).get("data", {})
-
-#     if not isinstance(builder_data, dict) or "transaction_type_oneof" not in builder_data:
-#         raise ValueError(
-#             "Core supervision builder does not contain transaction_type_oneof."
-#         )
-
-#     # existing_options = builder_data["transaction_type_oneof"]
-#     # source_options = {
-#     #     option["const"]: option for option in INTENT_SCHEMA_ONEOF
-#     # }
-#     # existing_consts = [option.get("const") for option in existing_options]
-#     # if len(existing_consts) != len(set(existing_consts)):
-#     #     raise ValueError("Baseline intent catalog contains duplicate const values.")
-#     # if set(existing_consts) != set(source_options):
-#     #     raise ValueError(
-#     #         "Baseline and Python intent catalogs contain different const values; "
-#     #         "refusing to add or remove options in a label-only change."
-#     #     )
-#     # Keep the exported UI order stable while sourcing each display title from
-#     # the canonical Python catalog.
-#     # builder_data["intent_oneof"] = [
-#     #     {**copy.deepcopy(option), "title": source_options[option["const"]]["title"]}
-#     #     for option in existing_options
-#     # ]
-
-#     return candidate
-
-# def regenerate_core_intents(
-#     source_core_path: Path,
-# ) -> Path:
-#     """Regenerate the selected core artifact's intent options in place.
-
-#     The selected core provides the existing flow structure; Python source
-#     provides the generated intent labels and values. The wrapper is untouched.
-#     """
-#     source_path = source_core_path.resolve()
-#     baseline = json.loads(source_path.read_text(encoding="utf-8"))
-#     generated = build_core_with_intent_catalog(baseline)
-#     source_path.write_text(json.dumps(generated, indent=2), encoding="utf-8")
-#     return source_path
-
 def _recompile_python_block_identifiers(flow: dict) -> int:
     """Set pre-3.14 Python blocks to the V44 SaaS Python 3.14 identifier."""
     changed = 0
@@ -1124,7 +686,6 @@ def main() -> None:
         import argparse
 
         parser = argparse.ArgumentParser(description="Build Hyperscience flows")
-        # parser.add_argument("--core-intents-only", action="store_true")
         parser.add_argument("--supported-manual-classification", action="store_true")
         parser.add_argument("--supported-supervision", action="store_true")
         parser.add_argument("--core-source", type=Path, required=True)
