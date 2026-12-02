@@ -1,10 +1,10 @@
 {
   "metadata": {
     "schema_version": 2,
-    "exported_from_hostname": "tmnas-dev.hyperscience.net",
-    "hs_tag": "44.1.1",
-    "hs_revision": "afc3fb7d77da14348d062d4b0f7ed2bc1cc2c860",
-    "exported_version": 46,
+    "exported_from_hostname": "tmnas-uat.hyperscience.net",
+    "hs_tag": "44.1.2",
+    "hs_revision": "004f5dd46ef0bf764360023cd522e2636e8e5841",
+    "exported_version": 51,
     "file_type": "flow_json"
   },
   "uuid": "b87e2988-f94c-4642-b298-16fed14109d5",
@@ -2005,7 +2005,7 @@
         "name": "structured_text_threshold",
         "type": "TranscriptionThreshold",
         "title": "Structured Text Threshold",
-        "value": 0.95,
+        "value": 0.52,
         "schema": {
           "type": "number",
           "minimum": 0,
@@ -2090,7 +2090,7 @@
         "name": "structured_checkbox_threshold",
         "type": "TranscriptionThreshold",
         "title": "Structured Checkbox Threshold",
-        "value": 0.95,
+        "value": 0.56,
         "schema": {
           "type": "number",
           "minimum": 0,
@@ -2543,7 +2543,7 @@
         "name": "semi_structured_text_threshold",
         "type": "TranscriptionThreshold",
         "title": "Semi-Structured Text Threshold",
-        "value": 0.95,
+        "value": 0.52,
         "schema": {
           "type": "number",
           "minimum": 0,
@@ -2820,7 +2820,7 @@
         "name": "semi_structured_table_threshold",
         "type": "TranscriptionThreshold",
         "title": "Table Threshold",
-        "value": 0.95,
+        "value": 0.52,
         "schema": {
           "type": "number",
           "minimum": 0,
@@ -3097,7 +3097,7 @@
         "name": "semi_structured_checkbox_threshold",
         "type": "TranscriptionThreshold",
         "title": "Semi-Structured Checkbox Threshold",
-        "value": 0.95,
+        "value": 0.56,
         "schema": {
           "type": "number",
           "minimum": 0,
@@ -3884,7 +3884,7 @@
       "description": "Automatically classify documents"
     },
     {
-      "identifier": "MANUAL_CLASSIFICATION_7",
+      "identifier": "MANUAL_CLASSIFICATION_5",
       "reference_name": "manual_classification",
       "input": {
         "layout_release_uuid": "${workflow.input.layout_release_uuid}",
@@ -3984,13 +3984,13 @@
       "description": "Manually transcribe fields that could not be automatically transcribed"
     },
     {
-      "identifier": "PYTHON_3_14_CODE",
+      "identifier": "PYTHON_3_12_CODE",
       "reference_name": "build_supervision_template",
       "input": {
         "data": {
           "submission": "${manual_transcription.output.submission}",
           "hs_base_url": "${workflow.input.hs_base_url}",
-          "transaction_type_oneof": [
+          "transaction_type_one_oneof": [
             {
               "const": "None",
               "title": "-- None --"
@@ -4006,28 +4006,46 @@
             {
               "const": "Exception",
               "title": "Exception"
-            },
-            {
-              "const": "Combination",
-              "title": "Combination(Cancellation and Endorsement)"
             }
           ],
-          "flat_cancellation_oneof": [
+          "transaction_type_two_oneof": [
             {
               "const": "None",
               "title": "-- None --"
             },
             {
-              "const": "Yes",
-              "title": "Yes"
+              "const": "Cancellation",
+              "title": "Cancellation"
             },
             {
-              "const": "No",
-              "title": "No"
+              "const": "Endorsement",
+              "title": "Endorsement"
+            },
+            {
+              "const": "Exception",
+              "title": "Exception"
+            }
+          ],
+          "cancellation_sub_type": [
+            {
+              "const": "None",
+              "title": "-- None --"
+            },
+            {
+              "const": "Insured_Cancellation",
+              "title": "Insured Cancellation"
+            },
+            {
+              "const": "Under_Writter_Cancellation",
+              "title": "Under Writter Cancellation"
+            },
+            {
+              "const": "Non_Pay_Cancellation_etc ",
+              "title": "Non Pay Cancellation ETC"
             }
           ]
         },
-        "code": "from typing import Any, Dict, List, Tuple\nfrom blocks.base_python_block import WFEngineTaskResult\nfrom blocks.types import BlockInputs\nfrom blocks.base_python_block import Block, WFEngineTask\n\n\n# Used to deserialize json inputs by the CCB\nclass CustomCodeBlockProxyInputs(BlockInputs):\n    flat_cancellation_oneof: Any\n    hs_base_url: Any\n    submission: Any\n    transaction_type_oneof: Any\n\ndef _build_dynamic_template(\n    submission,\n    \n    # intent_oneof,\n    # intent_slots,\n    # policy_field_names,\n    # date_field_names,\n    hs_base_url=None,\n    transaction_type_oneof=None,\n    flat_cancellation_oneof=None,\n):\n    \"\"\"Build a minimal custom-supervision template: only the per-slot Intent\n    decision dropdowns. A banner row at the top renders a link back to the\n    Hyperscience submission detail page so reviewers can open the source\n    submission (and all attached documents) in a new tab.\n\n    The submission and field-name inputs are accepted for backward-\n    compatibility with the PythonBlock input contract but are unused.\n    \"\"\"\n\n    # Resolve submission id and full link URL (defensive against missing keys).\n    sub_id = None\n    if isinstance(submission, dict):\n        sub_id = submission.get(\"id\") or submission.get(\"submission_id\")\n    base_url = (hs_base_url or \"\").rstrip(\"/\")\n    link_url = (\n        f\"{base_url}/submissions/{sub_id}\"\n        if base_url and sub_id is not None\n        else None\n    )\n\n    inputs = []\n    groups = []\n\n    # Top banner: a transcription component whose visible TITLE carries the\n    # full submission URL as selectable plain text. HS populates the input\n    # box from ``data_identifier`` (not from ``value``), so the box itself\n    # will render empty -- but the URL printed in the title is selectable\n    # for copy/paste. HS still requires a well-formed UUID in\n    # ``data_identifier`` even for display-only components, so we pass the\n    # nil UUID.\n    # Top banner: a decision component with a single \"Acknowledge\" option.\n    # The decision component's title renders as a full-width label that\n    # wraps, so we put the full submission URL in the title. The dropdown\n    # below is functionally a no-op (single option, pre-selected) but is\n    # the only HS component type whose label reliably wraps long text.\n    # for i in range(1, intent_slots + 1):\n    #     s = str(i)\n    #     inputs.append({\n    #         \"name\": f\"intent_{s}\",\n    #         \"type\": \"decision\",\n    #         \"title\": f\"Intent {s}\",\n    #         \"relation\": {\"type\": \"document\"},\n    #         \"schema\": {\"oneOf\": intent_oneof},\n    #     })\n    #     groups.append({\"title\": \"\", \"fields\": [f\"intent_{s}\"]})\n\n    # Transaction Type dropdown: required reviewer selection that drives the\n    # 'Transaction Type' field on the downstream Salesforce payload.\n    tx_oneof = transaction_type_oneof or [\n        {\"const\": \"Cancellation\", \"title\": \"Cancellation\"},\n        {\"const\": \"Endorsement\", \"title\": \"Endorsement\"},\n        {\"const\": \"Exception\", \"title\": \"Exception\"},\n        {\"const\": \"Combination\", \"title\": \"Combination\"},\n    ]\n    inputs.append({\n        \"name\": \"transaction_type\",\n        \"type\": \"decision\",\n        \"title\": \"Transaction Type\",\n        \"relation\": {\"type\": \"document\"},\n        \"required\": True,\n        \"schema\": {\"oneOf\": tx_oneof},\n    })\n\n    inputs.append({\n        \"name\": \"multiple_transaction_type\",\n        \"type\": \"decision\",\n        \"title\": \"Multiple Transaction Type\",\n        \"relation\": {\"type\": \"document\"},\n        \"schema\": {\n            \"oneOf\": [\n                {\"const\": \"True\", \"title\": \"True\"},\n                {\"const\": \"False\", \"title\": \"False\"},\n            ]\n        },\n    })\n \n    inputs.append({\n        \"name\": \"flat_cancellation\",\n        \"type\": \"decision\",\n        \"title\": \"Flat Cancellation\",\n        \"relation\": {\"type\": \"document\"},\n        \"schema\": {\"oneOf\": flat_cancellation_oneof},\n    })\n\n    groups.append({\"title\": \"\", \"fields\": [\"transaction_type\", \"multiple_transaction_type\",\"flat_cancellation\"]})\n    \n\n    action = {\n        \"name\": \"cancellation_transaction_type\", # TODO udpate endorsement_intents to cancellation_instents?\n        \"display\": \"Cancellation Transaction Type\", # TODO update Cancellation Transaction Type to Cancellation Transaction Type?\n        \"input\": inputs,\n        \"ui\": {\"groups\": groups},\n    }\n    if link_url:\n        # Some HS UI versions render the action description prominently near\n        # the task header; this is a belt-and-braces second placement for the\n        # link in case the banner component is collapsed.\n        action[\"description\"] = f\"Submission link: {link_url}\"\n\n    return [\n        {\n            \"name\": \"three_column_template\",\n            \"version\": \"1.0\",\n            \"thumbnail\": {\"group_by_document\": True, \"group_by_case\": True},\n            \"action\": [action],\n        }\n    ]\n\n\n\ndef process_task(\n    proxy: Block, task: WFEngineTask[CustomCodeBlockProxyInputs]\n) -> WFEngineTaskResult:\n    return _build_dynamic_template(**task.inputData.dict())\n\n"
+        "code": "from typing import Any, Dict, List, Tuple\nfrom blocks.base_python_block import WFEngineTaskResult\nfrom blocks.types import BlockInputs\nfrom blocks.base_python_block import Block, WFEngineTask\n\n\n# Used to deserialize json inputs by the CCB\nclass CustomCodeBlockProxyInputs(BlockInputs):\n    cancellation_sub_type: Any\n    hs_base_url: Any\n    submission: Any\n    transaction_type_one_oneof: Any\n    transaction_type_two_oneof: Any\n\ndef _build_dynamic_template(\n    submission,\n    hs_base_url=None,\n    transaction_type_one_oneof=None,\n    transaction_type_two_oneof=None,\n    cancellation_sub_type=None,\n):\n    \"\"\"Build a minimal custom-supervision template: only the per-slot transaction\n    decision dropdowns. A banner row at the top renders a link back to the\n    Hyperscience submission detail page so reviewers can open the source\n    submission (and all attached documents) in a new tab.\n\n    The submission and field-name inputs are accepted for backward-\n    compatibility with the PythonBlock input contract but are unused.\n    \"\"\"\n\n    # Resolve submission id and full link URL (defensive against missing keys).\n    sub_id = None\n    if isinstance(submission, dict):\n        sub_id = submission.get(\"id\") or submission.get(\"submission_id\")\n    base_url = (hs_base_url or \"\").rstrip(\"/\")\n    link_url = (\n        f\"{base_url}/submissions/{sub_id}\"\n        if base_url and sub_id is not None\n        else None\n    )\n\n    inputs = []\n    groups = []\n\n    # Top banner: a transcription component whose visible TITLE carries the\n    # full submission URL as selectable plain text. HS populates the input\n    # box from ``data_identifier`` (not from ``value``), so the box itself\n    # will render empty -- but the URL printed in the title is selectable\n    # for copy/paste. HS still requires a well-formed UUID in\n    # ``data_identifier`` even for display-only components, so we pass the\n    # nil UUID.\n    # Top banner: a decision component with a single \"Acknowledge\" option.\n    # The decision component's title renders as a full-width label that\n    # wraps, so we put the full submission URL in the title. The dropdown\n    # below is functionally a no-op (single option, pre-selected) but is\n    # the only HS component type whose label reliably wraps long text.\n\n    # Transaction Type dropdown: required reviewer selection that drives the\n    # 'Transaction Type' field on the downstream Salesforce payload.\n    tx_one_oneof = transaction_type_one_oneof or [\n        {\"const\": \"Cancellation\", \"title\": \"Cancellation\"},\n        {\"const\": \"Endorsement\", \"title\": \"Endorsement\"},\n        {\"const\": \"Exception\", \"title\": \"Exception\"},\n    ]\n    tx_two_oneof = transaction_type_two_oneof or [\n        {\"const\": \"Cancellation\", \"title\": \"Cancellation\"},\n        {\"const\": \"Endorsement\", \"title\": \"Endorsement\"},\n        {\"const\": \"Exception\", \"title\": \"Exception\"},\n    ]\n    inputs.append({\n        \"name\": \"transaction_type_one\",\n        \"type\": \"decision\",\n        \"title\": \"Transaction Type 1\",\n        \"relation\": {\"type\": \"document\"},\n        \"required\": True,\n        \"schema\": {\"oneOf\": tx_one_oneof},\n    })\n\n    inputs.append({\n            \"name\": \"transaction_type_two\",\n            \"type\": \"decision\",\n            \"title\": \"Transaction Type 2\",\n            \"relation\": {\"type\": \"document\"},\n            \"required\": True,\n            \"schema\": {\"oneOf\": tx_two_oneof},\n        })\n    \n    inputs.append({\n        \"name\": \"multiple_transaction_type\",\n        \"type\": \"decision\",\n        \"title\": \"Multiple Transaction Type\",\n        \"relation\": {\"type\": \"document\"},\n        \"schema\": {\n            \"oneOf\": [\n                {\"const\": \"True\", \"title\": \"True\"},\n                {\"const\": \"False\", \"title\": \"False\"},\n            ]\n        },\n    })\n \n    inputs.append({\n        \"name\": \"cancellation_sub_type\",\n        \"type\": \"decision\",\n        \"title\": \"Cancellation Sub-Type\",\n        \"relation\": {\"type\": \"document\"},\n        \"schema\": {\"oneOf\": cancellation_sub_type},\n    })\n\n    groups.append({\"title\": \"\", \"fields\": [\"transaction_type_one\",\"transaction_type_two\", \"multiple_transaction_type\",\"cancellation_sub_type\"]})\n    \n\n    action = {\n        \"name\": \"cancellation_transaction_type\", \n        \"display\": \"Cancellation Transaction Type\",\n        \"input\": inputs,\n        \"ui\": {\"groups\": groups},\n    }\n    if link_url:\n        # Some HS UI versions render the action description prominently near\n        # the task header; this is a belt-and-braces second placement for the\n        # link in case the banner component is collapsed.\n        action[\"description\"] = f\"Submission link: {link_url}\"\n\n    return [\n        {\n            \"name\": \"three_column_template\",\n            \"version\": \"1.0\",\n            \"thumbnail\": {\"group_by_document\": True, \"group_by_case\": True},\n            \"action\": [action],\n        }\n    ]\n\n\n\ndef process_task(\n    proxy: Block, task: WFEngineTask[CustomCodeBlockProxyInputs]\n) -> WFEngineTaskResult:\n    return _build_dynamic_template(**task.inputData.dict())\n\n"
       }
     },
     {
@@ -4048,21 +4066,22 @@
       "description": "IDP Custom Supervision"
     },
     {
-      "identifier": "PYTHON_3_14_CODE",
-      "reference_name": "merge_outputs",
+      "identifier": "PYTHON_3_12_CODE",
+      "reference_name": "build_salesforce_payload",
       "input": {
         "data": {
           "submission": "${transaction_supervision.output.submission}",
-          "decisions": "${transaction_supervision.output.decisions}"
+          "decisions": "${transaction_supervision.output.decisions}",
+          "submission_record": "${submission_bootstrap.output.result}"
         },
-        "code": "from typing import Any, Dict, List, Tuple\nfrom blocks.base_python_block import WFEngineTaskResult\nfrom blocks.types import BlockInputs\nfrom blocks.base_python_block import Block, WFEngineTask\n\n\n# Used to deserialize json inputs by the CCB\nclass CustomCodeBlockProxyInputs(BlockInputs):\n    decisions: Any\n    submission: Any\n\ndef _merge_outputs(submission: dict, decisions: dict) -> dict:\n    # Extract selected decision choices into a clean dictionary (e.g., {\"transaction_type\": \"Cancellation\"})\n    extracted_decisions = {}\n    for item in decisions.get(\"selected_choices\", []):\n        dc = item.get(\"decision_choice\", {})\n        decision_name = dc.get(\"decision\", {}).get(\"name\")\n        choice_name = dc.get(\"choice\", {}).get(\"name\")\n        if decision_name:\n            extracted_decisions[decision_name] = choice_name\n\n    # Attach to submission external_metadata (or inject into a specific document's fields)\n    # metadata = submission.get(\"external_metadata\") or {}\n    # metadata[\"custom_decisions\"] = extracted_decisions\n    # metadata[\"raw_decisions\"] = decisions\n    # submission[\"external_metadata\"] = metadata\n\n    submission[\"custom_decisions\"] = decisions\n\n    return submission\n\n\n\ndef process_task(\n    proxy: Block, task: WFEngineTask[CustomCodeBlockProxyInputs]\n) -> WFEngineTaskResult:\n    return _merge_outputs(**task.inputData.dict())\n\n"
+        "code": "from typing import Any, Dict, List, Tuple\nfrom blocks.base_python_block import WFEngineTaskResult\nfrom blocks.types import BlockInputs\nfrom blocks.base_python_block import Block, WFEngineTask\n\n\n# Used to deserialize json inputs by the CCB\nclass CustomCodeBlockProxyInputs(BlockInputs):\n    decisions: Any\n    submission: Any\n    submission_record: Any\n\ndef build_salesforce_payload_block(submission: dict, decisions: dict, submission_record: dict) -> dict:\n    import copy\n\n    def map_source(source):\n        return {\n            \"machine_transcription\": \"machine\",\n            \"human_transcription\": \"human\",\n        }.get(source, source if source in {\"supervision\", \"machine\", \"human\"} else \"machine\")\n\n    def flatten_field(field):\n        name = (field.get(\"output_name\") or field.get(\"field_name\") or \"\")\n        name = name.replace(\"\\u200b\", \"\").strip()\n        occurrence = field.get(\"occurrence_index\") or 0\n        field_name = name if occurrence == 0 else f\"{name} {occurrence}\"\n\n        transcription = field.get(\"transcription\")\n        if isinstance(transcription, dict):\n            raw_value = transcription.get(\"raw\")\n            raw = raw_value if isinstance(raw_value, str) else \"\"\n            normalized = transcription.get(\"normalized\")\n            source = transcription.get(\"source\")\n        else:\n            raw = transcription if isinstance(transcription, str) else \"\"\n            normalized = field.get(\"transcription_normalized\")\n            source = field.get(\"transcription_source\") or field.get(\"identification_source\")\n\n        if not isinstance(normalized, str):\n            normalized = raw\n\n        field_attributes = field.get(\"field_definition_attributes\") or {}\n        required = field.get(\"required\")\n        multiline = field.get(\"multiline\")\n\n        return {\n            \"id\": field.get(\"id\"),\n            \"output_name\": name,\n            \"field_name\": field_name,\n            \"occurrence_index\": occurrence,\n            \"page_number\": field.get(\"page_number\") or 1,\n            \"identification_source\": map_source(\n                field.get(\"identification_source\") or source\n            ),\n            \"identification_confidence\": field.get(\"identification_confidence\") or \"sure\",\n            \"transcription\": raw,\n            \"transcription_normalized\": normalized,\n            \"transcription_source\": map_source(source),\n            \"transcription_confidence\": field.get(\"transcription_confidence\") or \"sure\",\n            \"required\": bool(\n                field_attributes.get(\"required\", False) if required is None else required\n            ),\n            \"multiline\": bool(\n                field_attributes.get(\"multiline\", False) if multiline is None else multiline\n            ),\n            \"state\": field.get(\"state\", \"complete\"),\n        }\n\n    def transform_document(document):\n        state = document.get(\"state\") or document.get(\"status\") or \"complete\"\n        return {\n            \"id\": document.get(\"id\"),\n            \"exceptions\": copy.deepcopy(document.get(\"exceptions\") or []),\n            \"layout_kind\": document.get(\"type\") or document.get(\"layout_kind\"),\n            \"layout_name\": document.get(\"layout_name\"),\n            \"layout_language\": document.get(\"layout_language\") or \"en\",\n            \"layout_tags\": copy.deepcopy(document.get(\"layout_tags\") or []),\n            \"layout_uuid\": document.get(\"layout_uuid\"),\n            \"layout_version_name\": document.get(\"layout_version_name\"),\n            \"layout_version_uuid\": document.get(\"layout_version_uuid\"),\n            \"metadata\": copy.deepcopy(document.get(\"metadata\") or {}),\n            \"pages\": copy.deepcopy(document.get(\"pages\") or []),\n            \"status\": state,\n            \"document_fields\": [\n                flatten_field(field)\n                for field in document.get(\"document_fields\") or []\n                if isinstance(field, dict)\n            ],\n            \"tables\": copy.deepcopy(\n                document.get(\"tables\") or document.get(\"document_tables\") or []\n            ),\n            \"state\": state,\n            \"complete_time\": document.get(\"complete_time\"),\n        }\n\n    def decision_rows_for_document(document_id, first_id, existing_field_names):\n        rows = []\n        intent_count = 0\n        occurrence_counts = {}\n        existing_field_names = set(existing_field_names)\n        has_transaction_decisions = False\n        transaction_decision_fields = {\n            \"transaction_type\": \"Transaction Type 1\",\n            \"transaction_type_one\": \"Transaction Type 1\",\n            \"transaction_type_two\": \"Transaction Type 2\",\n            \"multiple_transaction_type\": \"Multiple Transaction Type\",\n        }\n        choices = (\n            (decisions.get(\"selected_choices\") or [])\n            if isinstance(decisions, dict)\n            else []\n        )\n\n        for item in choices:\n            if not isinstance(item, dict):\n                continue\n            selected_document_id = item.get(\"document_id\")\n            if selected_document_id is not None and selected_document_id != document_id:\n                continue\n\n            decision_choice = item.get(\"decision_choice\") or {}\n            decision = decision_choice.get(\"decision\") or {}\n            choice = decision_choice.get(\"choice\") or {}\n            decision_name = decision.get(\"name\")\n            choice_name = choice.get(\"name\")\n            if decision_name in transaction_decision_fields:\n                has_transaction_decisions = True\n            if not decision_name or choice_name is None:\n                continue\n            if isinstance(choice_name, str) and choice_name.strip().lower() in {\n                \"\",\n                \"none\",\n                \"__none__\",\n            }:\n                continue\n\n            if decision_name.startswith(\"intent_\") and not decision_name.endswith(\"_pick\"):\n                intent_count += 1\n                output_name = \"Intent\"\n                field_name = f\"Intent {intent_count}\"\n                occurrence = intent_count - 1\n            else:\n                output_name = (\n                    transaction_decision_fields.get(decision_name)\n                    or decision.get(\"title\")\n                    or decision_name.replace(\"_\", \" \").title()\n                )\n                occurrence = occurrence_counts.get(output_name, 0)\n                occurrence_counts[output_name] = occurrence + 1\n                field_name = (\n                    output_name if occurrence == 0 else f\"{output_name} {occurrence}\"\n                )\n\n            rows.append(\n                {\n                    \"id\": first_id,\n                    \"output_name\": output_name,\n                    \"field_name\": field_name,\n                    \"occurrence_index\": occurrence,\n                    \"page_number\": 1,\n                    \"identification_source\": \"supervision\",\n                    \"identification_confidence\": \"sure\",\n                    \"transcription\": str(choice_name),\n                    \"transcription_normalized\": str(choice_name),\n                    \"transcription_source\": \"supervision\",\n                    \"transcription_confidence\": \"sure\",\n                    \"required\": False,\n                    \"multiline\": False,\n                    \"state\": \"complete\",\n                }\n            )\n            first_id += 1\n            existing_field_names.add(output_name)\n\n        if has_transaction_decisions:\n            for output_name in (\n                \"Transaction Type 1\",\n                \"Transaction Type 2\",\n                \"Multiple Transaction Type\",\n            ):\n                if output_name in existing_field_names:\n                    continue\n                rows.append(\n                    {\n                        \"id\": first_id,\n                        \"output_name\": output_name,\n                        \"field_name\": output_name,\n                        \"occurrence_index\": 0,\n                        \"page_number\": 1,\n                        \"identification_source\": \"supervision\",\n                        \"identification_confidence\": \"sure\",\n                        \"transcription\": \"\",\n                        \"transcription_normalized\": \"\",\n                        \"transcription_source\": \"supervision\",\n                        \"transcription_confidence\": \"sure\",\n                        \"required\": False,\n                        \"multiline\": False,\n                        \"state\": \"complete\",\n                    }\n                )\n                first_id += 1\n\n        return rows, first_id\n\n    bootstrap_submission = submission_record.get(\"submission\", submission_record)\n    api_params = submission_record.get(\"api_params\") or {}\n\n    documents = []\n    next_decision_id = 10_000_000\n    for document in submission.get(\"documents\") or []:\n        output_document = transform_document(document)\n        existing_field_names = {\n            field.get(key)\n            for field in output_document[\"document_fields\"]\n            for key in (\"output_name\", \"field_name\")\n            if field.get(key)\n        }\n        decision_rows, next_decision_id = decision_rows_for_document(\n            document.get(\"id\"),\n            next_decision_id,\n            existing_field_names,\n        )\n        output_document[\"document_fields\"].extend(decision_rows)\n        documents.append(output_document)\n\n    return {\n        \"id\": bootstrap_submission.get(\"id\") or submission.get(\"id\"),\n        \"external_id\": api_params.get(\"external_id\")\n        or submission_record.get(\"external_id\"),\n        \"classification_review_needed\": submission.get(\n            \"classification_review_needed\", False\n        ),\n        \"unassigned_pages\": copy.deepcopy(submission.get(\"unassigned_pages\") or []),\n        \"cases\": copy.deepcopy(submission.get(\"cases\") or []),\n        \"document_folders\": copy.deepcopy(submission.get(\"document_folders\") or []),\n        \"documents\": documents,\n    }\n\n\n\ndef process_task(\n    proxy: Block, task: WFEngineTask[CustomCodeBlockProxyInputs]\n) -> WFEngineTaskResult:\n    return build_salesforce_payload_block(**task.inputData.dict())\n\n"
       }
     },
     {
       "identifier": "SUBMISSION_COMPLETE_4",
       "reference_name": "complete",
       "input": {
-        "submission": "${merge_outputs.output.result}",
+        "submission": "${build_salesforce_payload.output.result}",
         "is_reprocessing": false,
         "nlc_qa_sampling_ratio": "${workflow.input.semi_qa_sample_rate}",
         "field_id_qa_enabled": "${workflow.input.field_id_qa_enabled}",
@@ -4120,22 +4139,22 @@
     "structured_text_min_training_records": 5000,
     "structured_text_max_training_records": 50000,
     "structured_text_target_accuracy": 0.95,
-    "structured_text_threshold": 0.95,
+    "structured_text_threshold": 0.52,
     "structured_min_leg_threshold": 0.1,
     "semi_structured_text_min_training_records": 2000,
     "semi_structured_text_max_training_records": 50000,
     "semi_structured_text_target_accuracy": 0.95,
-    "semi_structured_text_threshold": 0.95,
+    "semi_structured_text_threshold": 0.52,
     "semi_structured_min_leg_threshold": 0.1,
     "semi_structured_table_min_training_records": 2000,
     "semi_structured_table_max_training_records": 50000,
     "semi_structured_table_target_accuracy": 0.95,
-    "semi_structured_table_threshold": 0.95,
+    "semi_structured_table_threshold": 0.52,
     "semi_structured_table_min_leg_threshold": 0.1,
     "structured_checkbox_min_training_records": 2000,
     "structured_checkbox_max_training_records": 50000,
     "structured_checkbox_target_accuracy": 0.95,
-    "structured_checkbox_threshold": 0.95,
+    "structured_checkbox_threshold": 0.56,
     "checkbox_min_leg_threshold": 0.5,
     "structured_signature_min_training_records": 2000,
     "structured_signature_max_training_records": 50000,
@@ -4145,7 +4164,7 @@
     "semi_structured_checkbox_min_training_records": 2000,
     "semi_structured_checkbox_max_training_records": 50000,
     "semi_structured_checkbox_target_accuracy": 0.95,
-    "semi_structured_checkbox_threshold": 0.95,
+    "semi_structured_checkbox_threshold": 0.56,
     "semi_structured_checkbox_min_leg_threshold": 0.5,
     "manual_transcription_enabled": true,
     "notification_workflow_transcription": null,

@@ -9,7 +9,7 @@
   },
   "uuid": "13532a47-6640-4d02-9e65-86ed133445cd",
   "owner_email": "flows-sdk@hyperscience.com",
-  "title": "On-Error with included Submission data - Cancellation",
+  "title": "On-Error with included Submission data - Endorsement",
   "manifest": {
     "input": [
       {
