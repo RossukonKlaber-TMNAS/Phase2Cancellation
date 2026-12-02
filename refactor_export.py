@@ -16,14 +16,17 @@ import os
 import shutil
 from pathlib import Path
 
+from build_flow import build_core_flow
+
 ROOT = Path(__file__).resolve().parent
 SRC = Path(
-    r"C:\Users\rklaber\Downloads\Flow-Endorsement_Automation_Dev_Sample_-_PERF_TEST-b2c3d4e5-f6a7-48b9-ac10-2e3f4a5b6c7d"
+    r"C:\Users\rklaber\HS\Phase2Cancellation\refactored_export_source"
 )
 DST = ROOT / "refactored_export"
 
 # New identity for the duplicated flows. Hard-coded so re-running the script
 # is idempotent (same UUIDs each run, no accidental new flow records in HS).
+ORIGINAL_CORE_UUID = "b87e2988-f94c-4642-b298-16fed14109d5" 
 NEW_CORE_UUID = "b87e2988-f94c-4642-b298-16fed14109d5"  # old "a1b2c3d4-e5f6-47a8-9b10-1d2e3f4a5b6c"
 NEW_CORE_IDENTIFIER = "CANCELLATION_CUSTOM_CORE_V44"
 ORIGINAL_CORE_IDENTIFIER = "ENDORSEMENT_CUSTOM_CORE_V41"
@@ -41,6 +44,9 @@ REMOVE_BLOCKS = {
     "identify_productcode",
     "mark_as_complete",
     "sync_transformed",
+    "build_supervision_template",
+    "transaction_supervision",
+    "build_salesforce_payload",
 }
 
 # Wrapper input keys to drop now that identify_productcode is gone.
@@ -58,64 +64,23 @@ def dump_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def get_dropdown_blocks() -> tuple[dict, dict]:
-    """Pull the build_supervision_template and transaction_supervision blocks
-    out of the already-built dropdown_core.json so we don't have to
-    re-serialize the python source by hand.
-    """
-    core = load_json(ROOT / "dropdown_core.json")
-    builder = supervision = None
+def get_dropdown_blocks() -> tuple[dict, dict, dict, str]:
+    """Render the canonical supervision and payload blocks from build_flow.py."""
+    core = build_core_flow().render()
+    builder = supervision = payload = None
+    payload_output = None
     for b in core.get("blocks", []):
         if b.get("reference_name") == "build_supervision_template":
             builder = copy.deepcopy(b)
         elif b.get("reference_name") == "transaction_supervision":
             supervision = copy.deepcopy(b)
-    if builder is None or supervision is None:
-        raise SystemExit("dropdown_core.json missing supervision blocks")
-    return builder, supervision
-
-
-def get_submission_details_block() -> dict:
-    """Fetch the persisted submission record from the HS API. This is the only
-    place the platform exposes the caller-supplied `external_id`; the in-flight
-    pipeline submission (`transaction_supervision.output.submission`) does not carry
-    it. Mirrors the reference flow's `get_submission_details` HTTP_REST block.
-    """
-    return {
-        "identifier": "HTTP_REST",
-        "reference_name": "get_submission_details",
-        "input": {
-            "method": "GET",
-            "sdm_app_endpoint": "api/v5/submissions/${submission_bootstrap.output.result.submission.id}?flat=false",
-            "timeout": 600,
-        },
-        "title": "Get Submission Details",
-        "description": "Fetch persisted submission record (carries external_id).",
-    }
-
-
-def build_salesforce_payload_block() -> dict:
-    """Construct the salesforce-payload PythonBlock by reading the source
-    from `code_blocks/build_salesforce_payload.py`. Editing the .py file is
-    enough — re-running this script re-embeds it into the flow.
-    """
-    src_path = ROOT / "code_blocks" / "build_salesforce_payload.py"
-    code = src_path.read_text(encoding="utf-8")
-    return {
-        "identifier": "PYTHON_3_12_CODE",
-        "reference_name": "build_salesforce_payload",
-        "input": {
-            "data": {
-                "submission": "${intent_supervision.output.submission}",
-                "decisions": "${intent_supervision.output.decisions}",
-                "submission_record": "${get_submission_details.output.result.data}",
-            },
-            "code": code,
-        },
-        "title": "Build Salesforce Payload",
-        "description": "Reshape native HS submission to the Salesforce contract shape.",
-    }
-
+        elif b.get("reference_name") == "build_salesforce_payload":
+            payload = copy.deepcopy(b)
+        elif b.get("reference_name") == "complete":
+            payload_output = b.get("input", {}).get("submission")
+    if builder is None or supervision is None or payload is None or not payload_output:
+        raise SystemExit("build_flow.py did not render all payload pipeline blocks")
+    return builder, supervision, payload, payload_output
 
 
 def refactor_core_flow(flow: dict) -> dict:
@@ -138,32 +103,22 @@ def refactor_core_flow(flow: dict) -> dict:
         if b.get("reference_name") == "manual_transcription":
             b["input"]["submission"] = "${machine_transcription.output.submission}"
 
-    # Insert build_supervision_template + intent_supervision after manual_transcription.
-    builder, supervision = get_dropdown_blocks()
-    # Both blocks already wire submission to ${manual_transcription.output.submission}.
+    # Reuse the canonical supervision and payload blocks generated by build_flow.py.
+    builder, supervision, payload, payload_output = get_dropdown_blocks()
     insert_at = next(
         (i for i, b in enumerate(flow["blocks"]) if b.get("reference_name") == "manual_transcription"),
         len(flow["blocks"]) - 1,
     ) + 1
-    flow["blocks"][insert_at:insert_at] = [builder, supervision]
+    flow["blocks"][insert_at:insert_at] = [builder, supervision, payload]
 
-    # Insert salesforce-payload transformer immediately after intent_supervision.
-    # First fetch the persisted submission record (carries external_id), then
-    # build the payload from it.
-    submission_details = get_submission_details_block()
-    sf_payload = build_salesforce_payload_block()
-    insert_sf_at = next(
-        (i for i, b in enumerate(flow["blocks"]) if b.get("reference_name") == "intent_supervision"),
-        len(flow["blocks"]) - 1,
-    ) + 1
-    flow["blocks"][insert_sf_at:insert_sf_at] = [submission_details, sf_payload]
-
-    # Re-wire complete_submission to read from intent_supervision instead of mark_as_complete.
+    # Match build_flow.py: the completion block receives the transformed payload.
     for b in flow["blocks"]:
-        if b.get("reference_name") == "complete_submission":
-            for key in ("submission", "payload"):
-                if key in b["input"]:
-                    b["input"][key] = "${intent_supervision.output.submission}"
+        if b.get("reference_name") in {"complete", "complete_submission"}:
+            block_input = b.setdefault("input", {})
+            if "submission" in block_input:
+                block_input["submission"] = payload_output
+            if "payload" in block_input:
+                block_input["payload"] = payload_output
 
     return flow
 
@@ -192,6 +147,8 @@ def refactor_wrapper(flow: dict, new_core_title: str) -> dict:
         if b.get("reference_name") == "__idp_core__":
             # Re-point the subflow reference at our duplicated core flow.
             if b.get("identifier") == ORIGINAL_CORE_IDENTIFIER:
+                b["identifier"] = NEW_CORE_IDENTIFIER
+            else:
                 b["identifier"] = NEW_CORE_IDENTIFIER
             for k in list(b.get("input", {}).keys()):
                 if k in WRAPPER_INPUT_KEYS_TO_REMOVE:
@@ -238,7 +195,7 @@ def rename_file(name: str) -> str:
     return (
         name.replace("Endorsement_Custom_Core_Flow_V41", "Cancellation_Custom_Core_Flow_V44")
         .replace("On-Error_with_included_Submission_data_-_Endorsement", "On-Error_with_included_Submission_data_-_Cancellation")
-        .replace("a1b2c3d4-e5f6-47a8-9b10-1d2e3f4a5b6c", NEW_CORE_UUID)
+        .replace(ORIGINAL_CORE_UUID, NEW_CORE_UUID)
         .replace(ORIGINAL_WRAPPER_UUID, NEW_WRAPPER_UUID)
     )
 
@@ -265,7 +222,7 @@ def main() -> None:
         flow = load_json(src_path)
         title = flow.get("title", "")
 
-        if "Custom Product Code Core Flow" in title or "NB SF" in title or "Endorsement Product Code Core Flow" in title or "Endorsement Code Core Flow" in title :
+        if "Cancellation Custom Code" in title or "NB SF" in title or "Endorsement Product Code Core Flow" in title or "Endorsement Code Core Flow" in title :
             new_flow = refactor_core_flow(flow)
         elif "Cancellation Automation Dev Sample" in title or "Endorsement Automation Dev Sample" in title:
             new_flow = refactor_wrapper(flow, new_core_title)

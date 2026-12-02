@@ -1,4 +1,4 @@
-"""Builds two HS V41 flows for the Drop Down Intent Capture POC.
+"""Builds two HS V44 flows for the Cancellation Transaction Type.
 
 Architecture (per HS team guidance):
 
@@ -23,6 +23,7 @@ Import order in HS:
 
 Run:  python build_flow.py
 Output: dropdown_core.json, dropdown_wrapper.json
+After that Run : refactor_export.py
 """
 from __future__ import annotations
 
@@ -41,6 +42,7 @@ from flows_sdk.implementations.idp_v41 import idp_blocks as ib
 from flows_sdk.implementations.idp_v41 import idp_values as iv
 from flows_sdk.implementations.idp_v44.idp_blocks import ManualClassificationBlock
 from flows_sdk.implementations.idp_v44 import idp_blocks as v44_blocks
+from code_blocks.build_salesforce_payload_block import build_salesforce_payload_block
 
 # Stable UUIDs so rebuilds don't churn the file (and so HS treats re-imports
 # as new versions of the same flow rather than creating new flows).
@@ -51,22 +53,29 @@ WRAPPER_FLOW_UUID = UUID("2271e1ef-82d9-4bb6-8b60-8e7f9cf3bb4c")
 # Transaction Type per-slot dropdown. `const` is the value persisted by
 # Supervision (and sent to Salesforce); `title` is the label shown to the
 # keyer. Consts stay CamelCase (no spaces) per client contract.
-FLAT_CANCELLATION_SCHEMA_ONEOF = [
+
+CANCELLATION_SUB_TYPE_SCHEMA_ONEOF = [
     {"const": "None", "title": "-- None --"},
-    {"const": "Yes", "title": "Yes"},
-    {"const": "No", "title": "No"},
+    {"const": "Insured_Cancellation", "title": "Insured Cancellation"},
+    {"const": "Under_Writter_Cancellation", "title": "Under Writter Cancellation"},
+    {"const": "Non_Pay_Cancellation_etc ", "title": "Non Pay Cancellation ETC"},
 ]
 
-TRANSACTION_TYPE_SCHEMA_ONEOF = [
+TRANSACTION_TYPE_ONE_SCHEMA_ONEOF = [
     {"const": "None", "title": "-- None --"},
     {"const": "Cancellation", "title": "Cancellation"},
     {"const": "Endorsement", "title": "Endorsement"},
     {"const": "Exception", "title": "Exception"},
-    {"const": "Combination", "title": "Combination(Cancellation and Endorsement)"},
+]
+TRANSACTION_TYPE_TWO_SCHEMA_ONEOF = [
+    {"const": "None", "title": "-- None --"},
+    {"const": "Cancellation", "title": "Cancellation"},
+    {"const": "Endorsement", "title": "Endorsement"},
+    {"const": "Exception", "title": "Exception"},
 ]
 
-CORE_FLOW_IDENTIFIER = "DROPDOWN_INTENT_CORE"
-WRAPPER_FLOW_IDENTIFIER = "DROPDOWN_INTENT_WRAPPER"
+CORE_FLOW_IDENTIFIER = "CANCELLATION_CUSTOM_CORE_V44"
+WRAPPER_FLOW_IDENTIFIER = "DROPDOWN_TRANSACTION_TYPE_WRAPPER"
 SAAS_PYTHON_BLOCK_VERSION = PythonBlock.SupportedPythonBlockPythonVersion.PYTHON_3_14
 SAAS_PYTHON_BLOCK_IDENTIFIER = "PYTHON_3_14_CODE"
 
@@ -77,8 +86,9 @@ SAAS_PYTHON_BLOCK_IDENTIFIER = "PYTHON_3_14_CODE"
 def _build_dynamic_template(
     submission,
     hs_base_url=None,
-    transaction_type_oneof=None,
-    flat_cancellation_oneof=None,
+    transaction_type_one_oneof=None,
+    transaction_type_two_oneof=None,
+    cancellation_sub_type=None,
 ):
     """Build a minimal custom-supervision template: only the per-slot transaction
     decision dropdowns. A banner row at the top renders a link back to the
@@ -118,21 +128,34 @@ def _build_dynamic_template(
 
     # Transaction Type dropdown: required reviewer selection that drives the
     # 'Transaction Type' field on the downstream Salesforce payload.
-    tx_oneof = transaction_type_oneof or [
+    tx_one_oneof = transaction_type_one_oneof or [
         {"const": "Cancellation", "title": "Cancellation"},
         {"const": "Endorsement", "title": "Endorsement"},
         {"const": "Exception", "title": "Exception"},
-        {"const": "Combination", "title": "Combination"},
+    ]
+    tx_two_oneof = transaction_type_two_oneof or [
+        {"const": "Cancellation", "title": "Cancellation"},
+        {"const": "Endorsement", "title": "Endorsement"},
+        {"const": "Exception", "title": "Exception"},
     ]
     inputs.append({
-        "name": "transaction_type",
+        "name": "transaction_type_one",
         "type": "decision",
-        "title": "Transaction Type",
+        "title": "Transaction Type 1",
         "relation": {"type": "document"},
         "required": True,
-        "schema": {"oneOf": tx_oneof},
+        "schema": {"oneOf": tx_one_oneof},
     })
 
+    inputs.append({
+            "name": "transaction_type_two",
+            "type": "decision",
+            "title": "Transaction Type 2",
+            "relation": {"type": "document"},
+            "required": True,
+            "schema": {"oneOf": tx_two_oneof},
+        })
+    
     inputs.append({
         "name": "multiple_transaction_type",
         "type": "decision",
@@ -147,14 +170,14 @@ def _build_dynamic_template(
     })
  
     inputs.append({
-        "name": "flat_cancellation",
+        "name": "cancellation_sub_type",
         "type": "decision",
-        "title": "Flat Cancellation",
+        "title": "Cancellation Sub-Type",
         "relation": {"type": "document"},
-        "schema": {"oneOf": flat_cancellation_oneof},
+        "schema": {"oneOf": cancellation_sub_type},
     })
 
-    groups.append({"title": "", "fields": ["transaction_type", "multiple_transaction_type","flat_cancellation"]})
+    groups.append({"title": "", "fields": ["transaction_type_one","transaction_type_two", "multiple_transaction_type","cancellation_sub_type"]})
     
 
     action = {
@@ -255,8 +278,9 @@ def build_core_flow() -> Flow:
             # Base URL of the HS tenant; used by the runtime template to
             # render a copyable link back to the submission detail page.
             "hs_base_url": "${workflow.input.hs_base_url}",
-            "transaction_type_oneof": TRANSACTION_TYPE_SCHEMA_ONEOF,
-            "flat_cancellation_oneof": FLAT_CANCELLATION_SCHEMA_ONEOF,
+            "transaction_type_one_oneof": TRANSACTION_TYPE_ONE_SCHEMA_ONEOF,
+            "transaction_type_two_oneof": TRANSACTION_TYPE_TWO_SCHEMA_ONEOF,
+            "cancellation_sub_type": CANCELLATION_SUB_TYPE_SCHEMA_ONEOF,
         },
     )
     
@@ -267,44 +291,21 @@ def build_core_flow() -> Flow:
         supervision_template=build_template.output(),
     )
 
-    def _merge_outputs(submission: dict, decisions: dict) -> dict:
-        # Extract selected decision choices into a clean dictionary (e.g., {"transaction_type": "Cancellation"})
-        extracted_decisions = {}
-        for item in decisions.get("selected_choices", []):
-            dc = item.get("decision_choice", {})
-            decision_name = dc.get("decision", {}).get("name")
-            choice_name = dc.get("choice", {}).get("name")
-            if decision_name:
-                extracted_decisions[decision_name] = choice_name
-
-        # Attach to submission external_metadata (or inject into a specific document's fields)
-        # metadata = submission.get("external_metadata") or {}
-        # metadata["custom_decisions"] = extracted_decisions
-        # metadata["raw_decisions"] = decisions
-        # submission["external_metadata"] = metadata
-
-        submission["custom_decisions"] = decisions
-
-        return submission
-
-    merge_outputs = PythonBlock(
-        reference_name="merge_outputs",
-        code=_merge_outputs,
+    salesforce_payload_block = PythonBlock(
+        reference_name="build_salesforce_payload",
+        code=build_salesforce_payload_block,
         python_version=SAAS_PYTHON_BLOCK_VERSION,
         code_input={
             "submission": transaction_supervision.output("submission"),
             "decisions": transaction_supervision.output("decisions"),
+            "submission_record": bootstrap.output(),
         },
     )
 
     complete = ib.SubmissionCompleteBlock(
         reference_name="complete",
-        submission=merge_outputs.output(),
+        submission=salesforce_payload_block.output(),
     )
-    #     payload={
-    #     "submission": transaction_supervision.output("submission"),
-    #     "decisions": transaction_supervision.output("decisions"),
-    # },
 
     # Default IDPCoreManifest roles are ['supporting', 'idp_core'] which is
     # exactly what we want for a subflow.
@@ -328,7 +329,7 @@ def build_core_flow() -> Flow:
             manual_transcription,
             build_template,
             transaction_supervision,
-            merge_outputs,
+            salesforce_payload_block,
             complete,
         ],
         input=_sanitize_top_input(iv.get_idp_wf_inputs(iv.get_idp_wf_config())),
