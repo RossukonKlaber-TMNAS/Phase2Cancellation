@@ -1,0 +1,220 @@
+"lpr_result": [
+    {
+        "id": 9995,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "12345678",
+                "transcription_normalized": "12345678"
+            }
+        ]
+    }
+]
+
+"lpr_result": [
+    {
+        "id": 9995,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "12345678",
+                "transcription_normalized": "12345678"
+            }
+        ]
+    },
+    {
+        "id": 9996,
+        "layout_name": "Cancellation Email Layout",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "Policy Number",
+                "field_name": "Policy Number",
+                "transcription": "901234567",
+                "transcription_normalized": "901234567"
+            }
+        ]
+    }
+]
+
+"lpr_result": [
+    {
+        "id": 9995,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "9090909090",
+                "transcription_normalized": "9090909090"
+            }
+        ]
+    },
+    {
+        "id": 9996,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2027",
+                "transcription_normalized": "07/21/2027"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "1212121212",
+                "transcription_normalized": "1212121212"
+            }
+        ]
+    },
+    {
+        "id": 9997,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2028",
+                "transcription_normalized": "07/21/2028"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "3434343434",
+                "transcription_normalized": "3434343434",
+            }
+        ]
+    }
+]
+
+"lpr_result": [
+    {
+        "id": 9995,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "12345678",
+                "transcription_normalized": "12345678"
+            }
+        ]
+    },
+    {
+        "id": 9996,
+        "layout_name": "Cancellation Email Layout",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "Policy Number",
+                "field_name": "Policy Number",
+                "transcription": "12345678",
+                "transcription_normalized": "12345678"
+            }
+        ]
+    },
+    {
+        "id": 9995,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2026",
+                "transcription_normalized": "07/21/2026"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "9090909090",
+                "transcription_normalized": "9090909090"
+            }
+        ]
+    },
+    {
+        "id": 9996,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2027",
+                "transcription_normalized": "07/21/2027"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "1212121212",
+                "transcription_normalized": "1212121212"
+            }
+        ]
+    },
+    {
+        "id": 9997,
+        "layout_name": "ACORD_35_CANCELLATION REQUEST / POLICY RELEASE_09/2011",
+        "document_fields": [
+            {
+                "id": 86534,
+                "output_name": "POLICY CANCELLATION DATE",
+                "field_name": "POLICY CANCELLATION DATE",
+                "transcription": "07/21/2028",
+                "transcription_normalized": "07/21/2028"
+            },
+            {
+                "output_name": "POLICY NUMBER",
+                "field_name": "POLICY NUMBER",
+                "transcription": "3434343434",
+                "transcription_normalized": "3434343434",
+            }
+        ]
+    }
+]
