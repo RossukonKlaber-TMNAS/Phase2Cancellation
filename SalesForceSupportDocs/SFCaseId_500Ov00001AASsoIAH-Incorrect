@@ -1,0 +1,12 @@
+{
+  "id": 95095,
+  "external_id": "500Ov00001AASsoIAH_32ff6ad6-bbe9-44ca-8cc8-f9d96105508f",
+  "state": "complete",
+  "substate": null,
+  "halted": false,
+  "exceptions": [],
+  "start_time": "2026-12-10T15:13:58.827275Z",
+  "complete_time": "2026-12-10T15:15:53.626855Z",
+  "metadata": null,
+  "output": {}
+}

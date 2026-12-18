@@ -37,7 +37,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from flows_sdk.flows import Flow
 from flows_sdk.utils import workflow_input
-from flows_sdk.blocks import PythonBlock
+from flows_sdk.blocks import PythonBlock, Routing
 from flows_sdk.implementations.idp_v41 import idp_blocks as ib
 from flows_sdk.implementations.idp_v41 import idp_values as iv
 from flows_sdk.implementations.idp_v44.idp_blocks import ManualClassificationBlock
@@ -56,9 +56,8 @@ WRAPPER_FLOW_UUID = UUID("2271e1ef-82d9-4bb6-8b60-8e7f9cf3bb4c")
 
 CANCELLATION_SUB_TYPE_SCHEMA_ONEOF = [
     {"const": "None", "title": "-- None --"},
-    {"const": "Insured_Cancellation", "title": "Insured Cancellation"},
-    {"const": "Under_Writter_Cancellation", "title": "Under Writter Cancellation"},
-    {"const": "Non_Pay_Cancellation_etc ", "title": "Non Pay Cancellation ETC"},
+    {"const": "Flat_Cancellation", "title": "Flat Cancellation"},
+    {"const": "Mid_Term_Cancellation", "title": "Mid-Term Cancellation"},
 ]
 
 TRANSACTION_TYPE_ONE_SCHEMA_ONEOF = [
@@ -219,6 +218,21 @@ def _sanitize_top_input(d):
     return out
 
 
+def _route_after_manual_classification(submission):
+    if not isinstance(submission, dict):
+        raise TypeError("Manual classification must return a submission object.")
+
+    documents = submission.get("documents")
+    if not isinstance(documents, list):
+        raise ValueError("Manual classification submission must contain a documents list.")
+
+    return "has_classified_documents" if documents else "no_classified_documents"
+
+
+def _prepare_salesforce_payload_inputs(submission, decisions):
+    return {"submission": submission, "decisions": decisions}
+
+
 # --------------------------------------------------------------------------- #
 # Core subflow: standard IDP pipeline + custom supervision
 # --------------------------------------------------------------------------- #
@@ -291,13 +305,72 @@ def build_core_flow() -> Flow:
         supervision_template=build_template.output(),
     )
 
+    classification_route = PythonBlock(
+        reference_name="route_after_manual_classification",
+        code=_route_after_manual_classification,
+        python_version=SAAS_PYTHON_BLOCK_VERSION,
+        code_input={"submission": manual_classification.output("submission")},
+    )
+
+    classified_payload_inputs = PythonBlock(
+        reference_name="prepare_classified_salesforce_payload",
+        code=_prepare_salesforce_payload_inputs,
+        python_version=SAAS_PYTHON_BLOCK_VERSION,
+        code_input={
+            "submission": transaction_supervision.output("submission"),
+            "decisions": transaction_supervision.output("decisions"),
+        },
+    )
+
+    unclassified_payload_inputs = PythonBlock(
+        reference_name="prepare_unclassified_salesforce_payload",
+        code=_prepare_salesforce_payload_inputs,
+        python_version=SAAS_PYTHON_BLOCK_VERSION,
+        code_input={
+            "submission": manual_classification.output("submission"),
+            "decisions": {"selected_choices": []},
+        },
+    )
+
+    classification_routing = Routing(
+        reference_name="classification_routing",
+        decision=classification_route.output(),
+        branches=[
+            Routing.Branch(
+                case="has_classified_documents",
+                blocks=[
+                    machine_identification,
+                    manual_identification,
+                    machine_transcription,
+                    manual_transcription,
+                    build_template,
+                    transaction_supervision,
+                    classified_payload_inputs,
+                ],
+                label="Continue document processing",
+                output="prepare_classified_salesforce_payload",
+            ),
+            Routing.Branch(
+                case="no_classified_documents",
+                blocks=[unclassified_payload_inputs],
+                label="Skip document processing",
+                output="prepare_unclassified_salesforce_payload",
+            ),
+        ],
+        title="Route classified submissions",
+        description=(
+            "Continue identification and supervision when documents were classified; "
+            "otherwise send the submission directly to the Salesforce payload step."
+        ),
+    )
+
     salesforce_payload_block = PythonBlock(
         reference_name="build_salesforce_payload",
         code=build_salesforce_payload_block,
         python_version=SAAS_PYTHON_BLOCK_VERSION,
         code_input={
-            "submission": transaction_supervision.output("submission"),
-            "decisions": transaction_supervision.output("decisions"),
+            "submission": classification_routing.output("result.submission"),
+            "decisions": classification_routing.output("result.decisions"),
             "submission_record": bootstrap.output(),
         },
     )
@@ -323,12 +396,8 @@ def build_core_flow() -> Flow:
             bootstrap,
             machine_classification,
             manual_classification,
-            machine_identification,
-            manual_identification,
-            machine_transcription,
-            manual_transcription,
-            build_template,
-            transaction_supervision,
+            classification_route,
+            classification_routing,
             salesforce_payload_block,
             complete,
         ],

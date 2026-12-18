@@ -35,6 +35,8 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
     def flatten_field(field):
         name = (field.get("output_name") or field.get("field_name") or "")
         name = name.replace("\u200b", "").strip()
+        if name == "Cancellation Effective Date":
+            name = "POLICY CANCELLATION DATE"
         occurrence = field.get("occurrence_index") or 0
         field_name = name if occurrence == 0 else f"{name} {occurrence}"
 
@@ -113,10 +115,16 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
         existing_field_names = set(existing_field_names)
         has_transaction_decisions = False
         transaction_decision_fields = {
-            "transaction_type": "Transaction Type 1",
-            "transaction_type_one": "Transaction Type 1",
-            "transaction_type_two": "Transaction Type 2",
+            "transaction_type_one": "Intent",
+            "transaction_type_two": "Intent 1",
             "multiple_transaction_type": "Multiple Transaction Type",
+            "cancellation_sub_type": "Transaction Type",
+        }
+        transaction_decision_field_names = {
+            "transaction_type_one": "Intent",
+            "transaction_type_two": "Intent 1",
+            "multiple_transaction_type": "Multiple Transaction Type",
+            "cancellation_sub_type": "Transaction Type",
         }
         choices = (
             (decisions.get("selected_choices") or [])
@@ -160,8 +168,14 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
                 )
                 occurrence = occurrence_counts.get(output_name, 0)
                 occurrence_counts[output_name] = occurrence + 1
+                base_field_name = (
+                    transaction_decision_field_names.get(decision_name)
+                    or output_name
+                )
                 field_name = (
-                    output_name if occurrence == 0 else f"{output_name} {occurrence}"
+                    base_field_name
+                    if occurrence == 0
+                    else f"{base_field_name} {occurrence}"
                 )
 
             rows.append(
@@ -186,10 +200,10 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
             existing_field_names.add(output_name)
 
         if has_transaction_decisions:
-            for output_name in (
-                "Transaction Type 1",
-                "Transaction Type 2",
-                "Multiple Transaction Type",
+            for output_name, field_name in (
+                ("Intent", "Transaction Type 1"),
+                ("Intent 1", "Transaction Type 2"),
+                ("Multiple Transaction Type", "Multiple Transaction Type"),
             ):
                 if output_name in existing_field_names:
                     continue
@@ -197,7 +211,7 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
                     {
                         "id": first_id,
                         "output_name": output_name,
-                        "field_name": output_name,
+                        "field_name": field_name,
                         "occurrence_index": 0,
                         "page_number": 1,
                         "identification_source": "supervision",
@@ -234,6 +248,34 @@ def build_salesforce_payload_block(submission: dict, decisions: dict, submission
             existing_field_names,
         )
         output_document["document_fields"].extend(decision_rows)
+
+        layout_name = document.get("layout_name")
+        lpr_received = (
+            "Yes"
+            if isinstance(layout_name, str)
+            and "ACORD_35_CANCELLATION" in layout_name
+            else "No"
+        )
+        output_document["document_fields"].append(
+            {
+                "id": next_decision_id,
+                "output_name": "LPR Received",
+                "field_name": "LPR Received",
+                "occurrence_index": 0,
+                "page_number": 1,
+                "identification_source": "supervision",
+                "identification_confidence": "sure",
+                "transcription": lpr_received,
+                "transcription_normalized": lpr_received,
+                "transcription_source": "supervision",
+                "transcription_confidence": "sure",
+                "required": False,
+                "multiline": False,
+                "state": "complete",
+            }
+        )
+        next_decision_id += 1
+
         documents.append(output_document)
 
     return {

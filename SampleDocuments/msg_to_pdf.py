@@ -142,5 +142,12 @@ def main():
 
 
 if __name__ == "__main__":
-    #python msg_to_pdf.py .\\Emails .\\EmailsOutputs
+    '''
+    1. CD to folder xx\Phase2Cancellation\SampleDocuments> 
+    2. Update the python arguments
+    Example : python msg_to_pdf.py .\\EmailsMSG_set2 .\\EmailsPDF_set2
+        - EmailsMSG_set2 is a source folder which contains the .msg files
+        - EmailsPDF_set2 is a destination folder where the converted pdf files will be stored.
+    '''
+    #python msg_to_pdf.py .\\EmailsMSG_set2 .\\EmailsPDF_set2
     main()

@@ -1,0 +1,704 @@
+Received: from IA3PR10MB110994.namprd10.prod.outlook.com
+ (2603:10b6:208:70e::22) by SN7PR10MB6546.namprd10.prod.outlook.com with
+ HTTPS; Fri, 23 Oct 2026 13:46:23 +0000
+Received: from SN7PR10MB7103.namprd10.prod.outlook.com (2603:10b6:806:32b::13)
+ by IA3PR10MB110994.namprd10.prod.outlook.com (2603:10b6:208:70e::22) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.21.546.19; Fri, 23 Oct
+ 2026 13:46:22 +0000
+Received: from SN7PR10MB7103.namprd10.prod.outlook.com
+ ([fe80::b675:6131:1af8:5db2]) by SN7PR10MB7103.namprd10.prod.outlook.com
+ ([fe80::b675:6131:1af8:5db2%4]) with mapi id 15.21.0546.017; Fri, 23 Oct 2026
+ 13:46:22 +0000
+From: "Schoutko, Samuel" <Samuel.Schoutko@phly.com>
+To: "Gegg, Madelyn" <Madelyn.Gegg@phly.com>
+CC: PHLYSupportUploadUW <PHLYSupportUploadUW@phly.com>
+Subject: FW: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective 2/13/2026
+ MAPR
+Thread-Topic: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective
+ 2/13/2026 MAPR
+Thread-Index: AQHdYvTjOUbBjKIFdk6IUzE01qiHQg==
+Date: Fri, 23 Oct 2026 13:46:21 +0000
+Message-ID:
+ <SN7PR10MB7103EB4F46D93D5F9E2B919387642@SN7PR10MB7103.namprd10.prod.outlook.com>
+References:
+ <CH4PR10MB8100ADFAA47222F13496CA4E83652@CH4PR10MB8100.namprd10.prod.outlook.com>
+ <SA1PR10MB9976282FBC2D0060DB93B89C40F3642@SA1PR10MB997628.namprd10.prod.outlook.com>
+ <CH4PR10MB8100B56CD9D6013276B8BB1983642@CH4PR10MB8100.namprd10.prod.outlook.com>
+In-Reply-To:
+ <CH4PR10MB8100B56CD9D6013276B8BB1983642@CH4PR10MB8100.namprd10.prod.outlook.com>
+Accept-Language: en-US
+Content-Language: en-US
+X-MS-Exchange-Organization-AuthMechanism: 04
+X-MS-Exchange-Organization-AuthSource: SN7PR10MB7103.namprd10.prod.outlook.com
+X-MS-Exchange-Organization-ComplianceLabelId:
+ 56f3da60-17d9-48e2-b2ee-be45d3dc0584
+X-MS-Has-Attach:
+X-MS-Exchange-Organization-Network-Message-Id:
+ 78e76876-3407-4240-df6a-08df310c05f9
+X-MS-TNEF-Correlator:
+X-MS-Exchange-Organization-RecordReviewCfmType: 0
+x-ms-exchange-organization-originalclientipaddress: 136.37.157.28
+x-ms-exchange-organization-originalserveripaddress: 2603:10b6:806:32b::13
+x-ms-publictraffictype: Email
+x-ms-traffictypediagnostic:
+ SN7PR10MB7103:EE_|IA3PR10MB110994:EE_|SN7PR10MB6546:EE_
+x-ms-exchange-crosstenant-originalarrivaltime: 23 Oct 2026 13:46:21.9412 (UTC)
+x-ms-exchange-crosstenant-fromentityheader: Hosted
+x-ms-exchange-crosstenant-id: 8be8e238-f32a-4b1b-b02e-44d1b7db4632
+x-ms-exchange-crosstenant-network-message-id:
+ 78e76876-3407-4240-df6a-08df310c05f9
+x-ms-exchange-transport-crosstenantheadersstamped: IA3PR10MB110994
+x-ms-exchange-transport-endtoendlatency: 00:00:01.3230492
+authentication-results: mx.microsoft.com 1; dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=phly.com;
+x-ms-office365-filtering-correlation-id: 78e76876-3407-4240-df6a-08df310c05f9
+x-forefront-antispam-report:
+ CIP:255.255.255.255;CTRY:;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:SN7PR10MB7103.namprd10.prod.outlook.com;PTR:;CAT:NONE;SFS:(13230040)(366016)(23010399003)(260925021311599003)(260925021911599003)(260925022911599003)(5023799004)(11063799006)(4143699003)(56012099006)(261021135927099003)(261021123027099003)(261021121427099003)(261022105027099003)(261022075727099003)(10067099003)(22082099003)(18002099003)(55112099003)(6133799003)(13003099007)(8096899003)(41050700001);DIR:INT;
+x-microsoft-antispam:
+ BCL:0;ARA:13230040|366016|23010399003|260925021311599003|260925021911599003|260925022911599003|5023799004|11063799006|4143699003|56012099006|261021135927099003|261021123027099003|261021121427099003|261022105027099003|261022075727099003|10067099003|22082099003|18002099003|55112099003|6133799003|13003099007|8096899003|41050700001;
+x-ms-exchange-processed-by-bccfoldering: 15.21.0546.016
+x-ms-exchange-crosstenant-authsource: SN7PR10MB7103.namprd10.prod.outlook.com
+x-ms-exchange-crosstenant-authas: Internal
+X-Microsoft-Antispam-Mailbox-Delivery:
+ ucf:0;jmr:0;auth:0;dest:I;ENG:(910005)(944506478)(944626604)(920097)(425001)(930201)(20251009284)(140003);
+X-Microsoft-Antispam-Message-Info:
+ 6kcg69N4v71t6NRIzBQQ+AUgQdkAhxpWjqtEoYJgc60ePKBoA+b8/YtRarDoVecQ20Bhrfu6A1QPU8CvLVcAtdQJuUIKdnB/f1auUFl1t0jbfNPKSf9Em3sKk+k2gjAOGCrqeRXR3gb0uFvBFNlKpG18m2gK+IiH37wSmFIYWXk/Q/4Ve9flOGnH5KtGosI3wRVJe9+YBb7vWRj8srnCmKm6jCJSC6jzCyty82NOXMd43CqPzeRKrghalhdWbND9UqwFKW2IyLKw+tJ/WwqyonaXMwC2JhWlH9W2FmNK+zFSKVzJE4BXlO+kiy86Euiw/Q4vImD2tjzVCxl9CL7YqGlXqW2HBlUsJ3ieD2QPLf7OQ3pK+I5uJF3g9mGi5b4OW04GbdYijKkZGD1qeZnwnMrxd295EZBdt8xE5fFcwBqYgIgtvCY0XJ2ZiHujnjhzAp/5l5pVzUyr3I7bg3yuFZFwqu1j90Sg3HbAExX9Oexu+eU0NDl9y3FlFGuE/P9XS8I+lFd7SgZlt1oYxNO6FCY0qQE7cT4QaVdn9jQO+lvML1mt2gDSZApmI3J9yCaxUXhKhhqOyOMWTk6DXw9SJRWL1YxlQtiMQttOC7HmrOi4LtZKOPGeqBbl/m55ReG2f/3+t4AtlSkebn7n5rfj2xVGWshu5V0E6aNRjuFDYRsnapOTUz6p3C9rvISHu9+OxL5OZcn8LyvGjvHKC9um5LPGO6xM2Em/Jbiih1+0E2U4oRf8vG8ZauYc7DFI1Qw05FjYZ9dquHzosnG9ya970bAEWQqmaKNJv8g82AtmJdqKbOA349qltG9AuBhJoxpl5Uw/cGIHtQRdp47XhU98Mw==
+Content-Type: multipart/alternative;
+	boundary="_000_SN7PR10MB7103EB4F46D93D5F9E2B919387642SN7PR10MB7103namp_"
+MIME-Version: 1.0
+
+--_000_SN7PR10MB7103EB4F46D93D5F9E2B919387642SN7PR10MB7103namp_
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+Hello Maddie, this request is approved - see below for details.  Thanks!
+
+
+
+Samuel Schoutko
+
+Underwriting Supervisor I - PHLY Small Business
+
+Philadelphia Insurance Companies
+
+A Member of the Tokio Marine Group
+
+
+
+4000 West 114th Street Suite 250 | Leawood, KS 66211
+
+913.333.5059  |  samuel.schoutko@phly.com<mailto:samuel.schoutko@phly.com>
+
+Instantly bind select proposals<https://www.phly.com/AboutPHLY/MediaRoom/20=
+23/Electronic-Binding.aspx> with PHLY's electronic binding!
+
+
+
+
+
+From: Farrell, Christopher <Christopher.Farrell@phly.com>
+Sent: Friday, October 23, 2026 8:36 AM
+To: Schoutko, Samuel <Samuel.Schoutko@phly.com>
+Subject: FW: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective 2/13/2=
+026
+
+
+
+Hi Sam,
+
+OK to increase the underlying EPLI limit to $5M with a $50K SIR per below.
+
+Thanks,
+
+
+
+Christopher Farrell, AU
+
+Underwriting Manager, PHLY Small Business-Renewal
+
+O: 610.538.2232  | M: 215.498.8689 | Christopher.Farrell@phly.com
+
+Hear what our agents are saying about their experience with The PHLY Differ=
+ence<https://www.phly.com/campaign/PHLY-Difference.aspx>
+
+
+
+From: Hambrock, Margarita <Margarita.Hambrock@phly.com<mailto:Margarita.Ham=
+brock@phly.com>>
+Sent: Friday, October 23, 2026 9:28 AM
+To: Farrell, Christopher <Christopher.Farrell@phly.com<mailto:Christopher.F=
+arrell@phly.com>>
+Subject: RE: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective 2/13/2=
+026
+
+
+
+Hi Christopher,
+
+
+
+Okay to increase the EPL limit to $5M with a $50k SIR.
+
+
+
+Thanks,
+
+Margarita Hambrock, CPCU, RPLU+, ARe
+
+Vice President
+
+World Wide Specialty
+
+A Division of Philadelphia Insurance Companies
+
+A Member of the Tokio Marine Group
+
+
+
+68 South Service Rd,  Suite 235 | Melville, NY 11747
+
+O: 516.743.3257  |  Margarita.Hambrock@phly.com<mailto:Margarita.Hambrock@p=
+hly.com>
+
+Doing Business With PHLY: We Make It EASY!<https://www.phly.com/campaign/in=
+surancedoneeasy>
+
+
+
+From: Farrell, Christopher <Christopher.Farrell@phly.com<mailto:Christopher=
+.Farrell@phly.com>>
+Sent: Thursday, October 22, 2026 10:16 AM
+To: Hambrock, Margarita <Margarita.Hambrock@phly.com<mailto:Margarita.Hambr=
+ock@phly.com>>
+Subject: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective 2/13/2026
+
+
+
+Hi Margarita,
+
+I am referring this request to you for EPLI limits of $5M as required by co=
+ntract in the attachment. The contract more specifically requires a $1M EPL=
+I with a $4M Umbrella over it with EPLI included. The guidelines say that w=
+e don't want to include EPLI in the Umbrella but it looks like we can offer=
+ $5M in the underlying however I only have authority up to $3M. Can you app=
+rove the $5M limit?
+
+Thanks,
+
+
+
+
+
+Christopher Farrell, AU
+
+Underwriting Manager, PHLY Small Business-Renewal
+
+Philadelphia Insurance Companies
+
+A Member of the Tokio Marine Group
+
+
+
+One Bala Plaza, Suite 100 | Bala Cynwyd, PA 19004
+
+O: 610.538.2232  | M: 215.498.8689 | Christopher.Farrell@phly.com
+
+Hear what our agents are saying about their experience with The PHLY Differ=
+ence<https://www.phly.com/campaign/PHLY-Difference.aspx>
+
+
+
+
+--_000_SN7PR10MB7103EB4F46D93D5F9E2B919387642SN7PR10MB7103namp_
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+<html xmlns:v=3D"urn:schemas-microsoft-com:vml" xmlns:o=3D"urn:schemas-micr=
+osoft-com:office:office" xmlns:w=3D"urn:schemas-microsoft-com:office:word" =
+xmlns:m=3D"http://schemas.microsoft.com/office/2004/12/omml" xmlns=3D"http:=
+//www.w3.org/TR/REC-html40">
+<head>
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dus-ascii"=
+>
+<meta name=3D"Generator" content=3D"Microsoft Word 15 (filtered medium)">
+<!--[if gte mso 9]><xml>
+<w:WordDocument>
+<w:DontUseAdvancedTypographyReadingMail/>
+<w:DontUseJustificationAdvancedTypographyReadingMail/>
+<w:DontUseHyphenationAdvancedTypographyReadingMail/>
+</w:WordDocument>
+</xml><![endif]--><style><!--
+/* Font Definitions */
+@font-face
+	{font-family:"Cambria Math";
+	panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face
+	{font-family:"Yu Gothic";
+	panose-1:2 11 4 0 0 0 0 0 0 0;}
+@font-face
+	{font-family:Calibri;
+	panose-1:2 15 5 2 2 2 4 3 2 4;}
+@font-face
+	{font-family:Aptos;}
+@font-face
+	{font-family:"\@Yu Gothic";
+	panose-1:2 11 4 0 0 0 0 0 0 0;}
+/* Style Definitions */
+p.MsoNormal, li.MsoNormal, div.MsoNormal
+	{margin:0in;
+	font-size:12.0pt;
+	font-family:"Aptos",sans-serif;
+	mso-ligatures:standardcontextual;}
+a:link, span.MsoHyperlink
+	{mso-style-priority:99;
+	color:#467886;
+	text-decoration:underline;}
+span.EmailStyle20
+	{mso-style-type:personal-reply;
+	font-family:"Aptos",sans-serif;
+	color:windowtext;}
+.MsoChpDefault
+	{mso-style-type:export-only;
+	font-size:10.0pt;
+	mso-ligatures:none;}
+@page WordSection1
+	{size:8.5in 11.0in;
+	margin:1.0in 1.0in 1.0in 1.0in;}
+div.WordSection1
+	{page:WordSection1;}
+--></style><!--[if gte mso 9]><xml>
+<o:shapedefaults v:ext=3D"edit" spidmax=3D"1026" />
+</xml><![endif]--><!--[if gte mso 9]><xml>
+<o:shapelayout v:ext=3D"edit">
+<o:idmap v:ext=3D"edit" data=3D"1" />
+</o:shapelayout></xml><![endif]-->
+</head>
+<body lang=3D"EN-US" link=3D"#467886" vlink=3D"#96607D" style=3D"word-wrap:=
+break-word">
+<div class=3D"WordSection1">
+<p class=3D"MsoNormal">Hello Maddie, this request is approved &#8211; see b=
+elow for details.&nbsp; Thanks!<o:p></o:p></p>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<p class=3D"MsoNormal"><b><span style=3D"font-family:&quot;Arial&quot;,sans=
+-serif;color:#00205B;mso-ligatures:none">Samuel Schoutko</span></b><span st=
+yle=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#0E2841;mso-ligatures:none">Underwriting Supervis=
+or I - PHLY Small Business
+</span><span style=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#00205B;mso-ligatures:none">Philadelphia Insuranc=
+e Companies</span><span style=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:7.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#00205B;mso-ligatures:none">A Member of the Tokio=
+ Marine Group</span><span style=3D"mso-ligatures:none"><o:p></o:p></span></=
+p>
+<p class=3D"MsoNormal"><b><span style=3D"font-size:8.0pt;font-family:&quot;=
+Arial&quot;,sans-serif;color:#00205B;mso-ligatures:none">&nbsp;</span></b><=
+span style=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal" style=3D"text-autospace:none"><span style=3D"font-si=
+ze:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#00205B;mso-ligatur=
+es:none">4000 West 114<sup>th</sup> Street Suite 250 | Leawood, KS 66211</s=
+pan><span style=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal" style=3D"margin-bottom:12.0pt"><span style=3D"font-s=
+ize:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#00205B;mso-ligatu=
+res:none">913.333.5059&nbsp; |
+</span><span style=3D"font-size:9.0pt;font-family:&quot;Arial&quot;,sans-se=
+rif;color:#002663;mso-ligatures:none">&nbsp;</span><span style=3D"font-size=
+:9.0pt;font-family:&quot;Arial&quot;,sans-serif;mso-ligatures:none"><a href=
+=3D"mailto:samuel.schoutko@phly.com">samuel.schoutko@phly.com</a><span styl=
+e=3D"color:#002663">
+</span></span><span style=3D"mso-ligatures:none"><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"mso-ligatures:none"><a href=3D"https:=
+//www.phly.com/AboutPHLY/MediaRoom/2023/Electronic-Binding.aspx"><b><i><spa=
+n style=3D"font-size:8.0pt;font-family:&quot;Arial&quot;,sans-serif">Instan=
+tly bind select proposals</span></i></b></a></span><b><i><span style=3D"fon=
+t-size:8.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#00205B;mso-lig=
+atures:none">
+</span></i></b><b><i><span style=3D"font-size:8.0pt;font-family:&quot;Arial=
+&quot;,sans-serif;color:#595959;mso-ligatures:none">with PHLY&#8217;s elect=
+ronic binding!</span></i></b><span style=3D"mso-ligatures:none"><o:p></o:p>=
+</span></p>
+<p class=3D"MsoNormal">&nbsp;<o:p></o:p></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<div>
+<div style=3D"border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0in =
+0in 0in">
+<p class=3D"MsoNormal"><b><span style=3D"font-size:11.0pt;font-family:&quot=
+;Calibri&quot;,sans-serif;mso-ligatures:none">From:</span></b><span style=
+=3D"font-size:11.0pt;font-family:&quot;Calibri&quot;,sans-serif;mso-ligatur=
+es:none"> Farrell, Christopher &lt;Christopher.Farrell@phly.com&gt;
+<br>
+<b>Sent:</b> Friday, October 23, 2026 8:36 AM<br>
+<b>To:</b> Schoutko, Samuel &lt;Samuel.Schoutko@phly.com&gt;<br>
+<b>Subject:</b> FW: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective=
+ 2/13/2026<o:p></o:p></span></p>
+</div>
+</div>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class=3D"MsoNormal">Hi Sam,<o:p></o:p></p>
+<p class=3D"MsoNormal">OK to increase the underlying EPLI limit to $5M with=
+ a $50K SIR per below.<o:p></o:p></p>
+<p class=3D"MsoNormal">Thanks,<o:p></o:p></p>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class=3D"MsoNormal"><b><span style=3D"font-family:&quot;Arial&quot;,sans=
+-serif;color:#002663">Christopher Farrell, AU</span></b><b><span style=3D"f=
+ont-size:11.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#002663;mso-=
+ligatures:none"><o:p></o:p></span></b></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#002663">Underwriting Manager, PHLY Small Busines=
+s-Renewal<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#002663">O: 610.538.2232&nbsp; | M: 215.498.8689 =
+|
+<a href=3D"Christopher.Farrell@phly.com%20"><span style=3D"color:blue">Chri=
+stopher.Farrell@phly.com</span></a>
+<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#00205B">Hear what our agents are saying about th=
+eir experience with
+</span><a href=3D"https://www.phly.com/campaign/PHLY-Difference.aspx"><span=
+ style=3D"font-size:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#0=
+563C1">The PHLY
+<i>Difference</i></span></a><span style=3D"font-size:11.0pt"><o:p></o:p></s=
+pan></p>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<div style=3D"border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0in =
+0in 0in">
+<p class=3D"MsoNormal"><b><span style=3D"font-size:11.0pt;font-family:&quot=
+;Calibri&quot;,sans-serif;mso-ligatures:none">From:</span></b><span style=
+=3D"font-size:11.0pt;font-family:&quot;Calibri&quot;,sans-serif;mso-ligatur=
+es:none"> Hambrock, Margarita &lt;<a href=3D"mailto:Margarita.Hambrock@phly=
+.com">Margarita.Hambrock@phly.com</a>&gt;
+<br>
+<b>Sent:</b> Friday, October 23, 2026 9:28 AM<br>
+<b>To:</b> Farrell, Christopher &lt;<a href=3D"mailto:Christopher.Farrell@p=
+hly.com">Christopher.Farrell@phly.com</a>&gt;<br>
+<b>Subject:</b> RE: Hyre Staffing Inc, 84508220 PathID: 18832606, Effective=
+ 2/13/2026<o:p></o:p></span></p>
+</div>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#1F497D">Hi Christopher,<o:p></o:p></span><=
+/p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#1F497D"><o:p>&nbsp;</o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#1F497D">Okay to increase the EPL limit to =
+$5M with a $50k SIR.<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#1F497D"><o:p>&nbsp;</o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-family:&quot;Times New Roman&quo=
+t;,serif;color:#002663">Thanks,</span><span style=3D"font-size:11.0pt;font-=
+family:&quot;Times New Roman&quot;,serif;color:#002663;mso-ligatures:none">=
+<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><b><span style=3D"font-family:&quot;Times New Roman&=
+quot;,serif;color:#002663">Margarita Hambrock, CPCU, RPLU+, ARe</span></b><=
+span style=3D"font-family:&quot;Times New Roman&quot;,serif;color:#1F497D">=
+<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:10.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#002663">Vice President<o:p></o:p></span></=
+p>
+<p class=3D"MsoNormal"><span style=3D"font-size:10.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#002663">World Wide Specialty
+<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:10.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#002663">A Division of Philadelphia Insuran=
+ce Companies<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:8.0pt;font-family:&quot;Tim=
+es New Roman&quot;,serif;color:#002663">A Member of the Tokio Marine Group&=
+nbsp;<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><b><span style=3D"font-size:8.0pt;font-family:&quot;=
+Arial&quot;,sans-serif;color:#002663"><o:p>&nbsp;</o:p></span></b></p>
+<p class=3D"MsoNormal" style=3D"text-autospace:none"><span style=3D"font-si=
+ze:10.0pt;font-family:&quot;Times New Roman&quot;,serif;color:#002663">68 S=
+outh Service Rd, &nbsp;Suite 235 | Melville, NY 11747
+<o:p></o:p></span></p>
+<p class=3D"MsoNormal" style=3D"text-autospace:none"><span style=3D"font-si=
+ze:10.0pt;font-family:&quot;Times New Roman&quot;,serif;color:#002663">O: 5=
+16.743.3257 &nbsp;|&nbsp;
+<a href=3D"mailto:Margarita.Hambrock@phly.com"><span style=3D"color:#0563C1=
+">Margarita.Hambrock@phly.com</span></a><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:10.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#00205B;background:white">Doing Business Wi=
+th PHLY:&nbsp;</span><span style=3D"font-size:10.0pt;font-family:&quot;Time=
+s New Roman&quot;,serif;color:#1F497D"><a href=3D"https://www.phly.com/camp=
+aign/insurancedoneeasy" target=3D"_blank"><span style=3D"color:blue;backgro=
+und:white">We
+ Make It&nbsp;</span><i><span style=3D"color:#0563C1">EASY!</span></i></a><=
+/span><i><u><span style=3D"color:#0563C1"><o:p></o:p></span></u></i></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;font-family:&quot;Ti=
+mes New Roman&quot;,serif;color:#1F497D"><o:p>&nbsp;</o:p></span></p>
+<div style=3D"border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0in =
+0in 0in">
+<p class=3D"MsoNormal"><b><span style=3D"font-size:11.0pt;font-family:&quot=
+;Calibri&quot;,sans-serif;mso-ligatures:none">From:</span></b><span style=
+=3D"font-size:11.0pt;font-family:&quot;Calibri&quot;,sans-serif;mso-ligatur=
+es:none"> Farrell, Christopher &lt;<a href=3D"mailto:Christopher.Farrell@ph=
+ly.com">Christopher.Farrell@phly.com</a>&gt;
+<br>
+<b>Sent:</b> Thursday, October 22, 2026 10:16 AM<br>
+<b>To:</b> Hambrock, Margarita &lt;<a href=3D"mailto:Margarita.Hambrock@phl=
+y.com">Margarita.Hambrock@phly.com</a>&gt;<br>
+<b>Subject:</b> Hyre Staffing Inc, 84508220 PathID: 18832606, Effective 2/1=
+3/2026<o:p></o:p></span></p>
+</div>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class=3D"MsoNormal">Hi Margarita,<o:p></o:p></p>
+<p class=3D"MsoNormal">I am referring this request to you for EPLI limits o=
+f $5M as required by contract in the attachment. The contract more specific=
+ally requires a $1M EPLI with a $4M Umbrella over it with EPLI included. Th=
+e guidelines say that we don&#8217;t want
+ to include EPLI in the Umbrella but it looks like we can offer $5M in the =
+underlying however I only have authority up to $3M. Can you approve the $5M=
+ limit?<o:p></o:p></p>
+<p class=3D"MsoNormal">Thanks,<o:p></o:p></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:11.0pt;mso-ligatures:none">=
+<o:p>&nbsp;</o:p></span></p>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+<p class=3D"MsoNormal"><b><span style=3D"font-family:&quot;Arial&quot;,sans=
+-serif;color:#002663">Christopher Farrell, AU<o:p></o:p></span></b></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#002663">Underwriting Manager, PHLY Small Busines=
+s-Renewal<o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#002663">Philadelphia Insurance Companies<o:p></o=
+:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:7.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#002663">A Member of the Tokio Marine Group<o:p><=
+/o:p></span></p>
+<p class=3D"MsoNormal"><b><span style=3D"font-size:8.0pt;font-family:&quot;=
+Arial&quot;,sans-serif;color:#002663"><o:p>&nbsp;</o:p></span></b></p>
+<p class=3D"MsoNormal" style=3D"text-autospace:none"><span style=3D"font-si=
+ze:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#002663">One Bala P=
+laza, Suite 100 | Bala Cynwyd, PA 19004<o:p></o:p></span></p>
+<p class=3D"MsoNormal" style=3D"text-autospace:none"><span style=3D"font-si=
+ze:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#002663">O: 610.538=
+.2232&nbsp; | M: 215.498.8689 |
+<a href=3D"Christopher.Farrell@phly.com"><span style=3D"color:blue">Christo=
+pher.Farrell@phly.com</span></a><o:p></o:p></span></p>
+<p class=3D"MsoNormal"><span style=3D"font-size:9.0pt;font-family:&quot;Ari=
+al&quot;,sans-serif;color:#00205B">Hear what our agents are saying about th=
+eir experience with
+</span><a href=3D"https://www.phly.com/campaign/PHLY-Difference.aspx"><span=
+ style=3D"font-size:9.0pt;font-family:&quot;Arial&quot;,sans-serif;color:#0=
+563C1">The PHLY
+<i>Difference</i></span></a><span style=3D"font-size:11.0pt"><o:p></o:p></s=
+pan></p>
+<p class=3D"MsoNormal"><o:p>&nbsp;</o:p></p>
+</div>
+</body>
+</html>
+
+--_000_SN7PR10MB7103EB4F46D93D5F9E2B919387642SN7PR10MB7103namp_--
